@@ -10,13 +10,14 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         window = UIWindow(windowScene: windowScene)
         
         let trackerViewController = TrackerViewController()
-        trackerViewController.tabBarItem = UITabBarItem(title: "Трекеры", image: .trackerIcon, tag: 0)
+        let navController = UINavigationController(rootViewController: trackerViewController)
+        navController.tabBarItem = UITabBarItem(title: "Трекеры", image: .trackerIcon, tag: 0)
         
         let statisticsViewController = StatisticsViewController()
         statisticsViewController.tabBarItem = UITabBarItem(title: "Статистика", image: .statisticsIcon, tag: 1)
         
         let tabBarController = UITabBarController()
-        tabBarController.viewControllers = [trackerViewController, statisticsViewController]
+        tabBarController.viewControllers = [navController, statisticsViewController]
         window?.rootViewController = tabBarController
         window?.makeKeyAndVisible()
         
