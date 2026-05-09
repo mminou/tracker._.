@@ -1,6 +1,7 @@
 import UIKit
 
 class TrackerViewController: UIViewController {
+    
     private var titleLabel: UILabel!
     private var searchBar: UISearchBar!
     private var addButtonView: UIView!
@@ -9,13 +10,15 @@ class TrackerViewController: UIViewController {
     
     private var categories: [TrackerCategory] = []
     private var completedTrackers: [TrackerRecord] = []
+    private var currentCategories: [TrackerCategory] = []
+    private var currentDate = Date()
     
     override func viewDidLoad() {
         super.viewDidLoad()
         
         view.backgroundColor = UIColor(named: "White")
         
-        let testCategory: TrackerCategory = TrackerCategory(title: "Домашний уют", trackers: [Tracker(id: 1, name: "Цветочки", color: UIColor.green, emoji: "😪", schedule: ""), Tracker(id: 1, name: "Цветочки", color: UIColor.green, emoji: "😪", schedule: "")])
+        let testCategory: TrackerCategory = TrackerCategory(title: "Домашний уют", trackers: [Tracker(id: 1, name: "Цветочки", color: UIColor.green, emoji: "😪", schedule: [6,7]), Tracker(id: 1, name: "Цветочки", color: UIColor.green, emoji: "😪", schedule: [7])])
         categories.append(testCategory)
         categories.append(testCategory)
         
@@ -25,7 +28,8 @@ class TrackerViewController: UIViewController {
         setupEmptyListGroup()
         setupCollection()
         
-        
+        currentDateTrackers(date: currentDate)
+        collection.reloadData()
     }
     
     private func setupNavigationController() {
@@ -61,7 +65,18 @@ class TrackerViewController: UIViewController {
         let picker = UIDatePicker()
         picker.datePickerMode = .date
         picker.preferredDatePickerStyle = .compact
+        picker.addTarget(self, action: #selector(datePickerChanged(picker:)), for: .valueChanged)
         datePicker = picker
+    }
+    
+    @objc
+    private func datePickerChanged(picker: UIDatePicker) {
+        currentDate = picker.date
+        
+        UIView.transition(with: collection, duration: 0.3, options: .transitionCrossDissolve) {
+            self.currentDateTrackers(date: self.currentDate)
+            self.collection.reloadData()
+        }
     }
 
     private func setupTitleLabel() {
@@ -145,7 +160,6 @@ class TrackerViewController: UIViewController {
             self.collection.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
             self.collection.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: 0)
         ])
-        
     }
 }
 
@@ -161,7 +175,7 @@ extension TrackerViewController: UICollectionViewDelegateFlowLayout {
 
 extension TrackerViewController : UICollectionViewDataSource {
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
-        categories[section].trackers.count
+        currentCategories[section].trackers.count
     }
     
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
@@ -169,12 +183,15 @@ extension TrackerViewController : UICollectionViewDataSource {
             return UICollectionViewCell()
         }
         
-        let currentTracker = categories[indexPath.section].trackers[indexPath.row]
+        let currentTracker = currentCategories[indexPath.section].trackers[indexPath.row]
+        cell.id = currentTracker.id
         cell.mainView.backgroundColor = currentTracker.color
         cell.buttonView.backgroundColor = currentTracker.color
         cell.emojiLabel.text = currentTracker.emoji
         cell.textLabel.text = currentTracker.name
         cell.countLabel.text = "0 дней"
+        
+        cell.delegate = self
         
         return cell
     }
@@ -182,7 +199,7 @@ extension TrackerViewController : UICollectionViewDataSource {
     // MARK: - Sections
     
     func numberOfSections(in collectionView: UICollectionView) -> Int {
-        categories.count
+        currentCategories.count
     }
     
     func collectionView(_ collectionView: UICollectionView, viewForSupplementaryElementOfKind kind: String, at indexPath: IndexPath) -> UICollectionReusableView {
@@ -190,12 +207,34 @@ extension TrackerViewController : UICollectionViewDataSource {
             return UICollectionReusableView()
         }
         let header = collectionView.dequeueReusableSupplementaryView(ofKind: kind, withReuseIdentifier: "Header", for: indexPath) as! CategoryHeaderView
-        let title = categories[indexPath.section].title
+        let title = currentCategories[indexPath.section].title
         header.label.text = title
         return header
     }
     
     func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, referenceSizeForHeaderInSection section: Int) -> CGSize {
         return CGSize(width: collectionView.bounds.width, height: 50)
+    }
+}
+
+extension TrackerViewController: TrackerCollectionViewCellDelegate {
+    func buttonPressed(id: UInt) {
+        let date = Date()
+        let trackerRecord = TrackerRecord(id: id, date: date)
+        completedTrackers.append(trackerRecord)
+        print(completedTrackers)
+    }
+}
+
+extension TrackerViewController  {
+    private func currentDateTrackers(date: Date) {
+        let day = Calendar.current.component(.weekday, from: date)
+        let adjustedDay = (day + 5) % 7 + 1
+        currentCategories = categories.compactMap({ categories in
+            let filteredTrackers = categories.trackers.filter { tracker in
+                tracker.schedule.contains(adjustedDay)
+            }
+            return filteredTrackers.isEmpty ? nil : TrackerCategory(title: categories.title, trackers: filteredTrackers)
+        })
     }
 }

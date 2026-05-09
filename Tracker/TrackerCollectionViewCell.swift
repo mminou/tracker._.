@@ -1,6 +1,14 @@
 import UIKit
 
+protocol TrackerCollectionViewCellDelegate: AnyObject {
+    func buttonPressed(id: UInt)
+}
+
 final class TrackerCollectionViewCell: UICollectionViewCell {
+    
+    weak var delegate: TrackerCollectionViewCellDelegate?
+    
+    var id: UInt!
     
     var mainView: UIView!
     private var emojiView: UIView!
@@ -113,6 +121,7 @@ final class TrackerCollectionViewCell: UICollectionViewCell {
         button.setImage(UIImage(named: "PlusIcon")?.withRenderingMode(.alwaysTemplate), for: .normal)
         button.tintColor = UIColor(named: "White")
         button.translatesAutoresizingMaskIntoConstraints = false
+        button.addTarget(self, action: #selector(completeTask), for: .touchUpInside)
         countButton = button
         self.buttonView.addSubview(countButton)
         NSLayoutConstraint.activate([
@@ -133,7 +142,10 @@ final class TrackerCollectionViewCell: UICollectionViewCell {
             countLabel.leadingAnchor.constraint(equalTo: counterView.leadingAnchor, constant: 12),
             countLabel.trailingAnchor.constraint(equalTo: self.buttonView.leadingAnchor, constant: 8)
         ])
-        
-        
+    }
+    
+    @objc
+    private func completeTask() {
+        delegate?.buttonPressed(id: id)
     }
 }
