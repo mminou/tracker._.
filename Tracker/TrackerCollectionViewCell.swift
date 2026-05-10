@@ -1,7 +1,7 @@
 import UIKit
 
 protocol TrackerCollectionViewCellDelegate: AnyObject {
-    func buttonPressed(id: UInt)
+    func buttonPressed(id: UInt, isDone: Bool, index: IndexPath)
 }
 
 final class TrackerCollectionViewCell: UICollectionViewCell {
@@ -18,6 +18,9 @@ final class TrackerCollectionViewCell: UICollectionViewCell {
     var countLabel: UILabel!
     var buttonView: UIView!
     var countButton: UIButton!
+    var isDone: Bool!
+    var countDays: Int!
+    var index: IndexPath!
     
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -118,8 +121,8 @@ final class TrackerCollectionViewCell: UICollectionViewCell {
         ])
         
         let button = UIButton()
-        button.setImage(UIImage(named: "PlusIcon")?.withRenderingMode(.alwaysTemplate), for: .normal)
-        button.tintColor = UIColor(named: "White")
+//        button.setImage(UIImage(named: "PlusIcon")?.withRenderingMode(.alwaysTemplate), for: .normal)
+//        button.tintColor = UIColor(named: "White")
         button.translatesAutoresizingMaskIntoConstraints = false
         button.addTarget(self, action: #selector(completeTask), for: .touchUpInside)
         countButton = button
@@ -146,6 +149,6 @@ final class TrackerCollectionViewCell: UICollectionViewCell {
     
     @objc
     private func completeTask() {
-        delegate?.buttonPressed(id: id)
+        delegate?.buttonPressed(id: id, isDone: isDone, index: index)
     }
 }

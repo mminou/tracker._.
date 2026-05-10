@@ -10,7 +10,11 @@ class TrackerViewController: UIViewController {
     
     private var categories: [TrackerCategory] = []
     private var completedTrackers: [TrackerRecord] = []
-    private var currentCategories: [TrackerCategory] = []
+    private var currentCategories: [TrackerCategory] = [] {
+        didSet {
+            shouldShowCollection()
+        }
+    }
     private var currentDate = Date()
     
     override func viewDidLoad() {
@@ -18,9 +22,10 @@ class TrackerViewController: UIViewController {
         
         view.backgroundColor = UIColor(named: "White")
         
-        let testCategory: TrackerCategory = TrackerCategory(title: "Домашний уют", trackers: [Tracker(id: 1, name: "Цветочки", color: UIColor.green, emoji: "😪", schedule: [6,7]), Tracker(id: 1, name: "Цветочки", color: UIColor.green, emoji: "😪", schedule: [7])])
+        let testCategory: TrackerCategory = TrackerCategory(title: "Домашний уют", trackers: [Tracker(id: 1, name: "Цветочки", color: UIColor.green, emoji: "😪", schedule: [6,7]), Tracker(id: 2, name: "Цветочки", color: UIColor.green, emoji: "😪", schedule: [7])])
+        let testCategory2: TrackerCategory = TrackerCategory(title: "Домашний уют", trackers: [Tracker(id: 3, name: "Цветочки", color: UIColor.green, emoji: "😪", schedule: [6,7]), Tracker(id: 4, name: "Цветочки", color: UIColor.green, emoji: "😪", schedule: [7])])
         categories.append(testCategory)
-        categories.append(testCategory)
+        categories.append(testCategory2)
         
         setupNavigationController()
         setupTitleLabel()
@@ -29,6 +34,7 @@ class TrackerViewController: UIViewController {
         setupCollection()
         
         currentDateTrackers(date: currentDate)
+        
         collection.reloadData()
     }
     
@@ -77,6 +83,10 @@ class TrackerViewController: UIViewController {
             self.currentDateTrackers(date: self.currentDate)
             self.collection.reloadData()
         }
+    }
+    
+    private func shouldShowCollection() {
+        collection.isHidden = currentCategories.isEmpty
     }
 
     private func setupTitleLabel() {
@@ -170,7 +180,6 @@ extension TrackerViewController: UICollectionViewDelegateFlowLayout {
         let width = (collectionView.bounds.width - padding * 2 - spacing) / 2
         return CGSize(width: width, height: 148)
     }
-    
 }
 
 extension TrackerViewController : UICollectionViewDataSource {
@@ -189,11 +198,59 @@ extension TrackerViewController : UICollectionViewDataSource {
         cell.buttonView.backgroundColor = currentTracker.color
         cell.emojiLabel.text = currentTracker.emoji
         cell.textLabel.text = currentTracker.name
-        cell.countLabel.text = "0 дней"
+        cell.index = indexPath
+        
+        
+        // проверка на выполненность в дату
+        cell.isDone = false
+        let currentCompletedTrackers = completedTrackers.filter { $0.id == currentTracker.id }
+        if !currentCompletedTrackers.isEmpty {
+            let currentCompletedTracker = currentCompletedTrackers.filter { isSameDate(firstDate: currentDate, secondDate: $0.date)}
+            if !currentCompletedTracker.isEmpty {
+                cell.isDone = true
+            }
+        }
+        if cell.isDone {
+            cell.countButton.setImage(UIImage(named: "DoneIcon")?.withRenderingMode(.alwaysTemplate), for: .normal)
+            cell.countButton.tintColor = UIColor(named: "White")
+            cell.buttonView.backgroundColor = cell.buttonView.backgroundColor?.withAlphaComponent(0.3)
+        } else {
+            cell.countButton.setImage(UIImage(named: "PlusIcon")?.withRenderingMode(.alwaysTemplate), for: .normal)
+            cell.countButton.tintColor = UIColor(named: "White")
+            cell.buttonView.backgroundColor = cell.buttonView.backgroundColor?.withAlphaComponent(1)
+        }
+        
+        let countDays = currentCompletedTrackers.count
+        cell.countDays = countDays
+        cell.countLabel.text = correctDayForm(daysCount: countDays)
+        
+        cell.countButton.isEnabled = !( Calendar.current.compare(currentDate, to: Date(), toGranularity: .day) == .orderedDescending )
         
         cell.delegate = self
         
         return cell
+    }
+    
+    private func isSameDate(firstDate: Date, secondDate: Date) -> Bool {
+        let firstComponents = Calendar.current.dateComponents([.year, .month, .day], from: firstDate)
+        let secondComponents = Calendar.current.dateComponents([.year, .month, .day], from: secondDate)
+        return firstComponents.year == secondComponents.year && firstComponents.month == secondComponents.month && firstComponents.day == secondComponents.day
+    }
+    
+    private func correctDayForm(daysCount: Int) -> String {
+        let remainder10 = daysCount % 10
+        let remainder100 = daysCount % 100
+        if remainder100 >= 11 && remainder100 <= 14 {
+            return "\(daysCount) дней"
+        }
+        switch remainder10 {
+        case 1:
+            return "\(daysCount) день"
+        case 2,3,4:
+            return "\(daysCount) дня"
+        default:
+            return "\(daysCount) дней"
+        }
     }
     
     // MARK: - Sections
@@ -218,10 +275,14 @@ extension TrackerViewController : UICollectionViewDataSource {
 }
 
 extension TrackerViewController: TrackerCollectionViewCellDelegate {
-    func buttonPressed(id: UInt) {
-        let date = Date()
-        let trackerRecord = TrackerRecord(id: id, date: date)
-        completedTrackers.append(trackerRecord)
+    func buttonPressed(id: UInt, isDone: Bool, index: IndexPath ) {
+        if !isDone {
+            let trackerRecord = TrackerRecord(id: id, date: currentDate)
+            completedTrackers.append(trackerRecord)
+        } else {
+            completedTrackers.removeAll { $0.id == id && isSameDate(firstDate: currentDate, secondDate: $0.date)}
+        }
+        collection.reloadItems(at: [index])
         print(completedTrackers)
     }
 }
