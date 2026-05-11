@@ -55,6 +55,7 @@ class TrackerViewController: UIViewController {
         let button = UIButton(type: .system)
         button.setImage(UIImage(named: "PlusIcon"), for: .normal)
         button.tintColor = UIColor(named: "Black")
+        button.addTarget(self, action: #selector(plusButtonTapped), for: .touchUpInside)
         button.translatesAutoresizingMaskIntoConstraints = false
         addButtonView = view
         addButtonView.addSubview(button)
@@ -65,6 +66,12 @@ class TrackerViewController: UIViewController {
             button.widthAnchor.constraint(equalToConstant: 42),
             button.heightAnchor.constraint(equalToConstant: 42)
         ])
+    }
+    
+    @objc
+    private func plusButtonTapped() {
+        let newTrackerViewController = NewTrackerViewController()
+        present(newTrackerViewController, animated: true)
     }
     
     private func setupDatePicker() {
