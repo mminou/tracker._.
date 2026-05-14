@@ -79,6 +79,7 @@ final class NewTrackerViewController: UIViewController {
         tableView.delegate = self
         tableView.dataSource = self
         tableView.register(NewTrackerCell.self, forCellReuseIdentifier: NewTrackerCell.identifier)
+        tableView.register(NewTrackerCellV2.self, forCellReuseIdentifier: NewTrackerCellV2.identifier)
         tableView.tableFooterView = UIView(frame: CGRect(x: 0, y: 0, width: 0, height: 0.01))
         tableView.rowHeight = 75
         newTrackerTableView = tableView
@@ -117,6 +118,7 @@ final class NewTrackerViewController: UIViewController {
         button.layer.masksToBounds = true
         button.layer.borderWidth = 1
         button.layer.borderColor = UIColor(named: "Red")?.cgColor
+        button.addTarget(self, action: #selector(cancelAction), for: .touchUpInside)
         button.translatesAutoresizingMaskIntoConstraints = false
         
         view.addSubview(button)
@@ -129,6 +131,11 @@ final class NewTrackerViewController: UIViewController {
         ])
     }
     
+    @objc
+    private func cancelAction() {
+        dismiss(animated: true)
+    }
+    
     private func setupCreateButton() {
         let button = UIButton(type: .system)
         button.setTitle("Создать", for: .normal)
@@ -137,6 +144,7 @@ final class NewTrackerViewController: UIViewController {
         button.layer.cornerRadius = 16
         button.layer.masksToBounds = true
         button.backgroundColor = UIColor(named: "Gray")
+        button.addTarget(self, action: #selector(createAction), for: .touchUpInside)
         button.translatesAutoresizingMaskIntoConstraints = false
         
         view.addSubview(button)
@@ -147,6 +155,13 @@ final class NewTrackerViewController: UIViewController {
             button.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
             button.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: 0)
         ])
+    }
+    
+    @objc
+    private func createAction() {
+        dismiss(animated: true) {
+            // save data
+        }
     }
 }
 

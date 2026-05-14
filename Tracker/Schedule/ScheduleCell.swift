@@ -4,6 +4,8 @@ final class ScheduleCell: UITableViewCell {
     static let identifier: String = "ScheduleCell"
     
     var titleLabel: UILabel!
+    var switcher: UISwitch!
+    var switchToggled: ((Bool) -> Void)?
     
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
@@ -32,10 +34,17 @@ final class ScheduleCell: UITableViewCell {
     private func setupSwitch() {
         let scheduleSwitch = UISwitch()
         scheduleSwitch.translatesAutoresizingMaskIntoConstraints = false
-        contentView.addSubview(scheduleSwitch)
+        scheduleSwitch.addTarget(self, action: #selector(switchValueChange), for: .valueChanged)
+        switcher = scheduleSwitch
+        contentView.addSubview(switcher)
         NSLayoutConstraint.activate([
             scheduleSwitch.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
             scheduleSwitch.centerYAnchor.constraint(equalTo: contentView.centerYAnchor)
         ])
+    }
+    
+    @objc
+    private func switchValueChange() {
+        switchToggled?(switcher.isOn)
     }
 }

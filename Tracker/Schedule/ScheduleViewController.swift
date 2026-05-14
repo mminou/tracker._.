@@ -5,7 +5,15 @@ final class ScheduleViewController: UIViewController {
     private var titleLabel: UILabel!
     private var scheduleTableView: UITableView!
     
-    private let cellNames = ["Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"]
+    private var cellsNames: [dayOfTheWeek] = [
+        dayOfTheWeek(day: "Понедельник", isOn: false),
+        dayOfTheWeek(day: "Вторник", isOn: false),
+        dayOfTheWeek(day: "Среда", isOn: false),
+        dayOfTheWeek(day: "Четверг", isOn: false),
+        dayOfTheWeek(day: "Пятница", isOn: false),
+        dayOfTheWeek(day: "Суббота", isOn: false),
+        dayOfTheWeek(day: "Воскресенье", isOn: false)
+    ]
     
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -60,6 +68,7 @@ final class ScheduleViewController: UIViewController {
         button.layer.cornerRadius = 16
         button.layer.masksToBounds = true
         button.backgroundColor = UIColor(named: "Black")
+        button.addTarget(self, action: #selector(doneAction), for: .touchUpInside)
         button.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(button)
         NSLayoutConstraint.activate([
@@ -69,6 +78,13 @@ final class ScheduleViewController: UIViewController {
             button.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -50),
             button.heightAnchor.constraint(equalToConstant: 60)
         ])
+    }
+    
+    @objc
+    private func doneAction() {
+        dismiss(animated: true) {
+            // save data
+        }
     }
 }
 
@@ -83,9 +99,20 @@ extension ScheduleViewController: UITableViewDataSource {
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = tableView.dequeueReusableCell(withIdentifier: ScheduleCell.identifier, for: indexPath) as! ScheduleCell
-        
-        cell.titleLabel.text = cellNames[indexPath.row]
+        let currentCell = cellsNames[indexPath.row]
+        cell.titleLabel.text = currentCell.day
+        cell.switcher.isOn = currentCell.isOn
+        cell.switchToggled = { [weak self] isOn in
+            guard let self else { return }
+            self.cellsNames[indexPath.row].isOn = isOn
+            print(self.cellsNames)
+        }
         cell.backgroundColor = .background
         return cell
     }
+}
+
+struct dayOfTheWeek {
+    let day: String
+    var isOn: Bool
 }
