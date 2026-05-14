@@ -1,5 +1,9 @@
 import UIKit
 
+protocol NewTrackerDelegate: AnyObject {
+    func didNewTrackerCreate()
+}
+
 final class NewTrackerViewController: UIViewController {
     
     private var titleLabel: UILabel!
@@ -10,8 +14,11 @@ final class NewTrackerViewController: UIViewController {
     
     private let cellNames: [String] = ["Категория", "Расписание"]
     
+    weak var delegate: NewTrackerDelegate?
+    
     override func viewDidLoad() {
         super.viewDidLoad()
+        NewTrackerStorage.currentCategory = "Домашний уют" // MARK: - тестово, пока не добавил реализацию
         setupTitleLabel()
         setupFieldView()
         setupSelectNameField()
@@ -134,6 +141,8 @@ final class NewTrackerViewController: UIViewController {
     @objc
     private func cancelAction() {
         dismiss(animated: true)
+        NewTrackerStorage.currentCategory = ""
+        NewTrackerStorage.newTracker = NewTracker(name: "", schedule: [])
     }
     
     private func setupCreateButton() {
@@ -159,9 +168,31 @@ final class NewTrackerViewController: UIViewController {
     
     @objc
     private func createAction() {
+        
         dismiss(animated: true) {
-            // save data
+            self.addNewTrackerToTrackers()
+            self.delegate?.didNewTrackerCreate()
+            NewTrackerStorage.currentCategory = ""
+            NewTrackerStorage.newTracker = NewTracker(name: "", schedule: [])
         }
+    }
+    
+    private func addNewTrackerToTrackers() {
+        let tracker = Tracker(
+            id: UUID(),
+            name: NewTrackerStorage.newTracker.name,
+            color: UIColor(named: "Blue")!,
+            emoji: "😪",
+            schedule: NewTrackerStorage.newTracker.schedule
+        )
+        guard let index = TrackersStorage.categories.firstIndex(where: {$0.title == NewTrackerStorage.currentCategory}) else {
+            let newCategory = TrackerCategory(title: NewTrackerStorage.currentCategory, trackers: [tracker])
+            TrackersStorage.categories.append(newCategory)
+            return
+        }
+        let category = TrackersStorage.categories[index]
+        let updatedCategory = TrackerCategory(title: NewTrackerStorage.currentCategory, trackers: category.trackers + [tracker])
+        TrackersStorage.categories[index] = updatedCategory
     }
 }
 
@@ -171,11 +202,39 @@ extension NewTrackerViewController: UITableViewDataSource {
     }
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+        guard indexPath.row != 0 || NewTrackerStorage.currentCategory == "" else {
+            let cell = tableView.dequeueReusableCell(withIdentifier: NewTrackerCellV2.identifier, for: indexPath) as! NewTrackerCellV2
+            cell.titleLabel.text = cellNames[0]
+            cell.subLabel.text = NewTrackerStorage.currentCategory
+            cell.backgroundColor = .background
+            return cell
+        }
+        guard indexPath.row != 1 || NewTrackerStorage.newTracker.schedule.isEmpty else {
+            let cell = tableView.dequeueReusableCell(withIdentifier: NewTrackerCellV2.identifier, for: indexPath) as! NewTrackerCellV2
+            cell.titleLabel.text = cellNames[1]
+            cell.subLabel.text = correctFormSchedule(numbers: NewTrackerStorage.newTracker.schedule)
+            cell.backgroundColor = .background
+            return cell
+        }
         let cell = tableView.dequeueReusableCell(withIdentifier: NewTrackerCell.identifier, for: indexPath) as! NewTrackerCell
-        
         cell.titleLabel.text = cellNames[indexPath.row]
         cell.backgroundColor = .background
         return cell
+    }
+    
+    private func correctFormSchedule(numbers: [Int]) -> String {
+        let weekdayNames: [Int: String] = [
+            1: "Пн",
+            2: "Вт",
+            3: "Ср",
+            4: "Чт",
+            5: "Пт",
+            6: "Сб",
+            7: "Вс"
+        
+        ]
+        let mapped = numbers.compactMap { weekdayNames[$0] }
+        return mapped.joined(separator: ", ")
     }
     
     func numberOfSections(in tableView: UITableView) -> Int {
@@ -188,6 +247,7 @@ extension NewTrackerViewController: UITableViewDelegate {
         tableView.deselectRow(at: indexPath, animated: true)
         if indexPath.row == 1 {
             let scheduleViewController = ScheduleViewController()
+            scheduleViewController.delegate = self
             present(scheduleViewController, animated: true)
         }
     }
@@ -195,8 +255,9 @@ extension NewTrackerViewController: UITableViewDelegate {
 
 extension NewTrackerViewController: UITextFieldDelegate {
     func textFieldDidEndEditing(_ textField: UITextField) {
-        
+        NewTrackerStorage.newTracker.name = textField.text ?? ""
     }
+    
     func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool {
         let currentText = textField.text ?? ""
         guard let stringRange = Range(range, in: currentText) else { return false }
@@ -209,5 +270,11 @@ extension NewTrackerViewController: UITextFieldDelegate {
             warningLabel.isHidden = true
             return true
         }
+    }
+}
+
+extension NewTrackerViewController: ScheduleDelegate {
+    func didUpdateSchedule() {
+        newTrackerTableView.reloadData()
     }
 }

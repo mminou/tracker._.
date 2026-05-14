@@ -1,14 +1,14 @@
 import UIKit
 
 protocol TrackerCollectionViewCellDelegate: AnyObject {
-    func buttonPressed(id: UInt, isDone: Bool, index: IndexPath)
+    func buttonPressed(id: UUID, isDone: Bool, index: IndexPath)
 }
 
 final class TrackerCollectionViewCell: UICollectionViewCell {
     
     weak var delegate: TrackerCollectionViewCellDelegate?
     
-    var id: UInt!
+    var id: UUID!
     
     var mainView: UIView!
     private var emojiView: UIView!

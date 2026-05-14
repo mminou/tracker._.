@@ -28,7 +28,7 @@ final class NewTrackerCellV2: UITableViewCell {
         contentView.addSubview(titleLabel)
         NSLayoutConstraint.activate([
             label.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
-            label.bottomAnchor.constraint(equalTo: contentView.centerYAnchor)
+            label.bottomAnchor.constraint(equalTo: contentView.centerYAnchor, constant: -1)
         ])
     }
     
@@ -41,7 +41,7 @@ final class NewTrackerCellV2: UITableViewCell {
         contentView.addSubview(subLabel)
         NSLayoutConstraint.activate([
             label.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
-            label.topAnchor.constraint(equalTo: contentView.centerYAnchor)
+            label.topAnchor.constraint(equalTo: contentView.centerYAnchor, constant: 1)
         ])
     }
     

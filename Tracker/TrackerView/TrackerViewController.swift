@@ -8,8 +8,6 @@ class TrackerViewController: UIViewController {
     private var datePicker: UIDatePicker!
     private var collection: UICollectionView!
     
-    private var categories: [TrackerCategory] = []
-    private var completedTrackers: [TrackerRecord] = []
     private var currentCategories: [TrackerCategory] = [] {
         didSet {
             shouldShowCollection()
@@ -21,11 +19,6 @@ class TrackerViewController: UIViewController {
         super.viewDidLoad()
         
         view.backgroundColor = UIColor(named: "White")
-        
-        let testCategory: TrackerCategory = TrackerCategory(title: "Домашний уют", trackers: [Tracker(id: 1, name: "Цветочки", color: UIColor.green, emoji: "😪", schedule: [6,7]), Tracker(id: 2, name: "Цветочки", color: UIColor.green, emoji: "😪", schedule: [7])])
-        let testCategory2: TrackerCategory = TrackerCategory(title: "Домашний уют", trackers: [Tracker(id: 3, name: "Цветочки", color: UIColor.green, emoji: "😪", schedule: [6,7]), Tracker(id: 4, name: "Цветочки", color: UIColor.green, emoji: "😪", schedule: [7])])
-        categories.append(testCategory)
-        categories.append(testCategory2)
         
         setupNavigationController()
         setupTitleLabel()
@@ -71,6 +64,7 @@ class TrackerViewController: UIViewController {
     @objc
     private func plusButtonTapped() {
         let newTrackerViewController = NewTrackerViewController()
+        newTrackerViewController.delegate = self
         present(newTrackerViewController, animated: true)
     }
     
@@ -207,10 +201,9 @@ extension TrackerViewController : UICollectionViewDataSource {
         cell.textLabel.text = currentTracker.name
         cell.index = indexPath
         
-        
         // проверка на выполненность в дату
         cell.isDone = false
-        let currentCompletedTrackers = completedTrackers.filter { $0.id == currentTracker.id }
+        let currentCompletedTrackers = TrackersStorage.completedTrackers.filter { $0.id == currentTracker.id }
         if !currentCompletedTrackers.isEmpty {
             let currentCompletedTracker = currentCompletedTrackers.filter { isSameDate(firstDate: currentDate, secondDate: $0.date)}
             if !currentCompletedTracker.isEmpty {
@@ -282,15 +275,14 @@ extension TrackerViewController : UICollectionViewDataSource {
 }
 
 extension TrackerViewController: TrackerCollectionViewCellDelegate {
-    func buttonPressed(id: UInt, isDone: Bool, index: IndexPath ) {
+    func buttonPressed(id: UUID, isDone: Bool, index: IndexPath ) {
         if !isDone {
             let trackerRecord = TrackerRecord(id: id, date: currentDate)
-            completedTrackers.append(trackerRecord)
+            TrackersStorage.completedTrackers.append(trackerRecord)
         } else {
-            completedTrackers.removeAll { $0.id == id && isSameDate(firstDate: currentDate, secondDate: $0.date)}
+            TrackersStorage.completedTrackers.removeAll { $0.id == id && isSameDate(firstDate: currentDate, secondDate: $0.date)}
         }
         collection.reloadItems(at: [index])
-        print(completedTrackers)
     }
 }
 
@@ -298,11 +290,20 @@ extension TrackerViewController  {
     private func currentDateTrackers(date: Date) {
         let day = Calendar.current.component(.weekday, from: date)
         let adjustedDay = (day + 5) % 7 + 1
-        currentCategories = categories.compactMap({ categories in
+        currentCategories = TrackersStorage.categories.compactMap({ categories in
             let filteredTrackers = categories.trackers.filter { tracker in
                 tracker.schedule.contains(adjustedDay)
             }
             return filteredTrackers.isEmpty ? nil : TrackerCategory(title: categories.title, trackers: filteredTrackers)
         })
+    }
+}
+
+extension TrackerViewController: NewTrackerDelegate {
+    func didNewTrackerCreate() {
+        UIView.transition(with: collection, duration: 0.3, options: .transitionCrossDissolve) {
+            self.currentDateTrackers(date: self.currentDate)
+            self.collection.reloadData()
+        }
     }
 }
