@@ -268,14 +268,11 @@ extension NewTrackerViewController: UITextFieldDelegate {
         let currentText = textField.text ?? ""
         guard let stringRange = Range(range, in: currentText) else { return false }
         let updatedText = currentText.replacingCharacters(in: stringRange, with: string)
+        let maxLength = 38
         
-        if updatedText.count > 38 {
-            warningLabel.isHidden = false
-            return false
-        } else {
-            warningLabel.isHidden = true
-            return true
-        }
+        let isHidden: Bool = updatedText.count > maxLength
+        warningLabel.isHidden = !isHidden
+        return !isHidden
     }
 }
 
