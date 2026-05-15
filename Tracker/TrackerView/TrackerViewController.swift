@@ -127,11 +127,8 @@ class TrackerViewController: UIViewController {
     private func setupEmptyListGroup() {
         let image = UIImageView()
         let label = UILabel()
-        
-        // Image
         image.image = UIImage(named: "EmptyListIcon")
         
-        // Label
         label.text = "Что будем отслеживать?"
         label.font = UIFont.systemFont(ofSize: 12, weight: .medium)
         label.textColor = UIColor(named: "Black")
@@ -201,7 +198,6 @@ extension TrackerViewController : UICollectionViewDataSource {
         cell.textLabel.text = currentTracker.name
         cell.index = indexPath
         
-        // проверка на выполненность в дату
         cell.isDone = false
         let currentCompletedTrackers = TrackersStorage.completedTrackers.filter { $0.id == currentTracker.id }
         if !currentCompletedTrackers.isEmpty {

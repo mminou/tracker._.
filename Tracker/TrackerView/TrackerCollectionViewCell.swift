@@ -56,7 +56,6 @@ final class TrackerCollectionViewCell: UICollectionViewCell {
         self.mainView = mainView
         NSLayoutConstraint.activate([
             self.mainView.heightAnchor.constraint(equalToConstant: 90),
-            //self.mainView.widthAnchor.constraint(equalToConstant: 167)
         ])
         
         let emojiView = UIView()
@@ -102,10 +101,6 @@ final class TrackerCollectionViewCell: UICollectionViewCell {
         let view = UIView()
         view.translatesAutoresizingMaskIntoConstraints = false
         counterView = view
-//        NSLayoutConstraint.activate([
-//            counterView.heightAnchor.constraint(equalToConstant: 58),
-//            counterView.widthAnchor.constraint(equalToConstant: 167)
-//        ])
         
         let buttonView = UIView()
         buttonView.layer.cornerRadius = 17
@@ -121,8 +116,6 @@ final class TrackerCollectionViewCell: UICollectionViewCell {
         ])
         
         let button = UIButton()
-//        button.setImage(UIImage(named: "PlusIcon")?.withRenderingMode(.alwaysTemplate), for: .normal)
-//        button.tintColor = UIColor(named: "White")
         button.translatesAutoresizingMaskIntoConstraints = false
         button.addTarget(self, action: #selector(completeTask), for: .touchUpInside)
         countButton = button
