@@ -2,11 +2,48 @@ import UIKit
 
 class TrackerViewController: UIViewController {
     
-    private var titleLabel: UILabel!
-    private var searchBar: UISearchBar!
-    private var addButtonView: UIView!
-    private var datePicker: UIDatePicker!
-    private var collection: UICollectionView!
+    private var titleLabel: UILabel = {
+        let label = UILabel()
+        label.text = "Трекеры"
+        label.textColor = UIColor(named: "Black")
+        label.font = UIFont.systemFont(ofSize: 34, weight: .bold)
+        label.translatesAutoresizingMaskIntoConstraints = false
+        return label
+    }()
+    private var searchBar: UISearchBar = {
+        let searchBar = UISearchBar()
+        searchBar.backgroundImage = UIImage()
+        searchBar.placeholder = "Поиск"
+        searchBar.isUserInteractionEnabled = false
+        searchBar.searchTextField.leftViewMode = .always
+        searchBar.translatesAutoresizingMaskIntoConstraints = false
+        return searchBar
+    }()
+    private var addButton: UIButton = {
+        let button = UIButton(type: .system)
+        button.setImage(UIImage(named: "PlusIcon"), for: .normal)
+        button.tintColor = UIColor(named: "Black")
+        button.translatesAutoresizingMaskIntoConstraints = false
+        return button
+    }()
+    private var addButtonView: UIView = {
+        UIView()
+    }()
+    private var datePicker: UIDatePicker = {
+        let picker = UIDatePicker()
+        picker.datePickerMode = .date
+        picker.preferredDatePickerStyle = .compact
+        return picker
+    }()
+    private var collection: UICollectionView = {
+        let layout = UICollectionViewFlowLayout()
+        layout.minimumInteritemSpacing = 9
+        layout.sectionInset = UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 0)
+        let collection = UICollectionView(frame: .zero, collectionViewLayout: layout)
+        collection.allowsMultipleSelection = false
+        collection.translatesAutoresizingMaskIntoConstraints = false
+        return collection
+    }()
     
     private var currentCategories: [TrackerCategory] = [] {
         didSet {
@@ -44,20 +81,13 @@ class TrackerViewController: UIViewController {
     }
     
     private func setupAddButton() {
-        let view = UIView()
-        let button = UIButton(type: .system)
-        button.setImage(UIImage(named: "PlusIcon"), for: .normal)
-        button.tintColor = UIColor(named: "Black")
-        button.addTarget(self, action: #selector(plusButtonTapped), for: .touchUpInside)
-        button.translatesAutoresizingMaskIntoConstraints = false
-        addButtonView = view
-        addButtonView.addSubview(button)
-        
+        addButtonView.addSubview(addButton)
+        addButton.addTarget(self, action: #selector(plusButtonTapped), for: .touchUpInside)
         NSLayoutConstraint.activate([
-            button.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            button.centerYAnchor.constraint(equalTo: view.centerYAnchor),
-            button.widthAnchor.constraint(equalToConstant: 42),
-            button.heightAnchor.constraint(equalToConstant: 42)
+            addButton.centerXAnchor.constraint(equalTo: addButtonView.centerXAnchor),
+            addButton.centerYAnchor.constraint(equalTo: addButtonView.centerYAnchor),
+            addButton.widthAnchor.constraint(equalToConstant: 42),
+            addButton.heightAnchor.constraint(equalToConstant: 42)
         ])
     }
     
@@ -69,11 +99,7 @@ class TrackerViewController: UIViewController {
     }
     
     private func setupDatePicker() {
-        let picker = UIDatePicker()
-        picker.datePickerMode = .date
-        picker.preferredDatePickerStyle = .compact
-        picker.addTarget(self, action: #selector(datePickerChanged(picker:)), for: .valueChanged)
-        datePicker = picker
+        datePicker.addTarget(self, action: #selector(datePickerChanged(picker:)), for: .valueChanged)
     }
     
     @objc
@@ -91,15 +117,7 @@ class TrackerViewController: UIViewController {
     }
 
     private func setupTitleLabel() {
-        let label = UILabel()
-        label.text = "Трекеры"
-        label.textColor = UIColor(named: "Black")
-        label.font = UIFont.systemFont(ofSize: 34, weight: .bold)
-        label.translatesAutoresizingMaskIntoConstraints = false
-        
-        titleLabel = label
         view.addSubview(titleLabel)
-        
         NSLayoutConstraint.activate([
             titleLabel.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 1),
             titleLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
@@ -107,20 +125,11 @@ class TrackerViewController: UIViewController {
     }
     
     private func setupSearchBar() {
-        let searchBar = UISearchBar()
-        searchBar.backgroundImage = UIImage()
-        searchBar.placeholder = "Поиск"
-        searchBar.isUserInteractionEnabled = false
-        searchBar.searchTextField.leftViewMode = .always
-        searchBar.translatesAutoresizingMaskIntoConstraints = false
-        
-        self.searchBar = searchBar
-        view.addSubview(self.searchBar)
-        
+        view.addSubview(searchBar)
         NSLayoutConstraint.activate([
-            self.searchBar.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
-            self.searchBar.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
-            self.searchBar.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 7)
+            searchBar.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
+            searchBar.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
+            searchBar.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 7)
         ])
     }
     
@@ -148,25 +157,18 @@ class TrackerViewController: UIViewController {
     }
     
     private func setupCollection() {
-        let layout = UICollectionViewFlowLayout()
-        layout.minimumInteritemSpacing = 9
-        layout.sectionInset = UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 0)
-        let collection = UICollectionView(frame: .zero, collectionViewLayout: layout)
-        collection.allowsMultipleSelection = false
+        view.addSubview(collection)
         collection.register(TrackerCollectionViewCell.self, forCellWithReuseIdentifier: "cell")
         
         collection.register(CategoryHeaderView.self, forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader, withReuseIdentifier: "Header")
         
         collection.delegate = self
         collection.dataSource = self
-        collection.translatesAutoresizingMaskIntoConstraints = false
-        self.collection = collection
-        view.addSubview(self.collection)
         NSLayoutConstraint.activate([
-            self.collection.topAnchor.constraint(equalTo: searchBar.bottomAnchor, constant: 24),
-            self.collection.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
-            self.collection.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
-            self.collection.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: 0)
+            collection.topAnchor.constraint(equalTo: searchBar.bottomAnchor, constant: 24),
+            collection.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
+            collection.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
+            collection.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: 0)
         ])
     }
 }
@@ -206,7 +208,8 @@ extension TrackerViewController : UICollectionViewDataSource {
                 cell.isDone = true
             }
         }
-        if cell.isDone {
+
+        if cell.isDone ?? false {
             cell.countButton.setImage(UIImage(named: "DoneIcon")?.withRenderingMode(.alwaysTemplate), for: .normal)
             cell.countButton.tintColor = UIColor(named: "White")
             cell.buttonView.backgroundColor = cell.buttonView.backgroundColor?.withAlphaComponent(0.3)
@@ -259,7 +262,9 @@ extension TrackerViewController : UICollectionViewDataSource {
         guard kind == UICollectionView.elementKindSectionHeader else {
             return UICollectionReusableView()
         }
-        let header = collectionView.dequeueReusableSupplementaryView(ofKind: kind, withReuseIdentifier: "Header", for: indexPath) as! CategoryHeaderView
+        guard let header = collectionView.dequeueReusableSupplementaryView(ofKind: kind, withReuseIdentifier: "Header", for: indexPath) as? CategoryHeaderView else {
+            return UICollectionReusableView()
+        }
         let title = currentCategories[indexPath.section].title
         header.label.text = title
         return header

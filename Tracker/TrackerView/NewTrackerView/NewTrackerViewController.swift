@@ -6,11 +6,48 @@ protocol NewTrackerDelegate: AnyObject {
 
 final class NewTrackerViewController: UIViewController {
     
-    private var titleLabel: UILabel!
-    private var selectNameField: UITextField!
-    private var fieldView: UIView!
-    private var newTrackerTableView: UITableView!
-    private var warningLabel: UILabel!
+    private var titleLabel: UILabel = {
+        let label = UILabel()
+        label.font = UIFont.systemFont(ofSize: 16)
+        label.text = "Новая привычка"
+        label.textColor = UIColor(named: "Black")
+        label.translatesAutoresizingMaskIntoConstraints = false
+        return label
+    }()
+    private var selectNameField: UITextField = {
+        let field = UITextField()
+        field.placeholder = "Введите название трекера"
+        field.font = UIFont.systemFont(ofSize: 17)
+        field.translatesAutoresizingMaskIntoConstraints = false
+        return field
+    }()
+    private var fieldView: UIView = {
+        let view = UIView()
+        view.backgroundColor = .background
+        view.layer.cornerRadius = 16
+        view.layer.masksToBounds = true
+        view.translatesAutoresizingMaskIntoConstraints = false
+        return view
+    }()
+    private var newTrackerTableView: UITableView = {
+        let tableView = UITableView()
+        tableView.backgroundColor = .background
+        tableView.layer.cornerRadius = 16
+        tableView.layer.masksToBounds = true
+        tableView.translatesAutoresizingMaskIntoConstraints = false
+        tableView.tableFooterView = UIView(frame: CGRect(x: 0, y: 0, width: 0, height: 0.01))
+        tableView.rowHeight = 75
+        return tableView
+    }()
+    private var warningLabel: UILabel = {
+        let label = UILabel()
+        label.font = UIFont.systemFont(ofSize: 17)
+        label.text = "Ограничение 38 символов"
+        label.textColor = UIColor(named: "Red")
+        label.isHidden = true
+        label.translatesAutoresizingMaskIntoConstraints = false
+        return label
+    }()
     
     private let cellNames: [String] = ["Категория", "Расписание"]
     
@@ -29,90 +66,53 @@ final class NewTrackerViewController: UIViewController {
     }
     
     private func setupTitleLabel() {
-        let label = UILabel()
-        label.font = UIFont.systemFont(ofSize: 16)
-        label.text = "Новая привычка"
-        label.textColor = UIColor(named: "Black")
-        label.translatesAutoresizingMaskIntoConstraints = false
-        
-        titleLabel = label
         view.addSubview(titleLabel)
         NSLayoutConstraint.activate([
-            label.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 27),
-            label.centerXAnchor.constraint(equalTo: view.centerXAnchor)
+            titleLabel.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 27),
+            titleLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor)
         ])
     }
     
     private func setupFieldView() {
-        let view = UIView()
-        view.backgroundColor = .background
-        view.layer.cornerRadius = 16
-        view.layer.masksToBounds = true
-        view.translatesAutoresizingMaskIntoConstraints = false
-        
-        fieldView = view
         self.view.addSubview(fieldView)
         NSLayoutConstraint.activate([
-            view.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 38),
-            view.leadingAnchor.constraint(equalTo: self.view.leadingAnchor, constant: 16),
-            view.trailingAnchor.constraint(equalTo: self.view.trailingAnchor, constant: -16),
-            view.heightAnchor.constraint(equalToConstant: 75)
+            fieldView.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 38),
+            fieldView.leadingAnchor.constraint(equalTo: self.view.leadingAnchor, constant: 16),
+            fieldView.trailingAnchor.constraint(equalTo: self.view.trailingAnchor, constant: -16),
+            fieldView.heightAnchor.constraint(equalToConstant: 75)
         ])
         
     }
     
     private func setupSelectNameField() {
-        let field = UITextField()
-        field.placeholder = "Введите название трекера"
-        field.font = UIFont.systemFont(ofSize: 17)
-        field.delegate = self
-        field.translatesAutoresizingMaskIntoConstraints = false
-        
-        selectNameField = field
         fieldView.addSubview(selectNameField)
+        selectNameField.delegate = self
         NSLayoutConstraint.activate([
-            field.centerYAnchor.constraint(equalTo: fieldView.centerYAnchor),
-            field.leadingAnchor.constraint(equalTo: fieldView.leadingAnchor, constant: 16),
-            field.trailingAnchor.constraint(equalTo: fieldView.trailingAnchor, constant: -16)
+            selectNameField.centerYAnchor.constraint(equalTo: fieldView.centerYAnchor),
+            selectNameField.leadingAnchor.constraint(equalTo: fieldView.leadingAnchor, constant: 16),
+            selectNameField.trailingAnchor.constraint(equalTo: fieldView.trailingAnchor, constant: -16)
         ])
     }
     
     private func setupNewTrackerTableView() {
-        let tableView = UITableView()
-        tableView.backgroundColor = .background
-        tableView.layer.cornerRadius = 16
-        tableView.layer.masksToBounds = true
-        tableView.translatesAutoresizingMaskIntoConstraints = false
-        tableView.delegate = self
-        tableView.dataSource = self
-        tableView.register(NewTrackerCell.self, forCellReuseIdentifier: NewTrackerCell.identifier)
-        tableView.register(NewTrackerCellV2.self, forCellReuseIdentifier: NewTrackerCellV2.identifier)
-        tableView.tableFooterView = UIView(frame: CGRect(x: 0, y: 0, width: 0, height: 0.01))
-        tableView.rowHeight = 75
-        newTrackerTableView = tableView
         view.addSubview(newTrackerTableView)
-        
-        
+        newTrackerTableView.delegate = self
+        newTrackerTableView.dataSource = self
+        newTrackerTableView.register(NewTrackerCell.self, forCellReuseIdentifier: NewTrackerCell.identifier)
+        newTrackerTableView.register(NewTrackerCellV2.self, forCellReuseIdentifier: NewTrackerCellV2.identifier)
         NSLayoutConstraint.activate([
-            tableView.topAnchor.constraint(equalTo: warningLabel.bottomAnchor, constant: 24),
-            tableView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
-            tableView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
-            tableView.heightAnchor.constraint(equalToConstant: 150)
+            newTrackerTableView.topAnchor.constraint(equalTo: warningLabel.bottomAnchor, constant: 24),
+            newTrackerTableView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
+            newTrackerTableView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
+            newTrackerTableView.heightAnchor.constraint(equalToConstant: 150)
         ])
     }
     
     private func setupWarningLabel() {
-        let label = UILabel()
-        label.font = UIFont.systemFont(ofSize: 17)
-        label.text = "Ограничение 38 символов"
-        label.textColor = UIColor(named: "Red")
-        label.isHidden = true
-        label.translatesAutoresizingMaskIntoConstraints = false
-        warningLabel = label
         view.addSubview(warningLabel)
         NSLayoutConstraint.activate([
-            label.topAnchor.constraint(equalTo: fieldView.bottomAnchor, constant: 8),
-            label.centerXAnchor.constraint(equalTo: view.centerXAnchor)
+            warningLabel.topAnchor.constraint(equalTo: fieldView.bottomAnchor, constant: 8),
+            warningLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor)
         ])
     }
     
@@ -181,7 +181,7 @@ final class NewTrackerViewController: UIViewController {
         let tracker = Tracker(
             id: UUID(),
             name: NewTrackerStorage.newTracker.name,
-            color: UIColor(named: "Blue")!,
+            color: UIColor(named: "Blue") ?? UIColor.white,
             emoji: "😪",
             schedule: NewTrackerStorage.newTracker.schedule
         )
@@ -203,20 +203,26 @@ extension NewTrackerViewController: UITableViewDataSource {
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         guard indexPath.row != 0 || NewTrackerStorage.currentCategory == "" else {
-            let cell = tableView.dequeueReusableCell(withIdentifier: NewTrackerCellV2.identifier, for: indexPath) as! NewTrackerCellV2
+            guard let cell = tableView.dequeueReusableCell(withIdentifier: NewTrackerCellV2.identifier, for: indexPath) as? NewTrackerCellV2 else {
+                return UITableViewCell()
+            }
             cell.titleLabel.text = cellNames[0]
             cell.subLabel.text = NewTrackerStorage.currentCategory
             cell.backgroundColor = .background
             return cell
         }
         guard indexPath.row != 1 || NewTrackerStorage.newTracker.schedule.isEmpty else {
-            let cell = tableView.dequeueReusableCell(withIdentifier: NewTrackerCellV2.identifier, for: indexPath) as! NewTrackerCellV2
+            guard let cell = tableView.dequeueReusableCell(withIdentifier: NewTrackerCellV2.identifier, for: indexPath) as? NewTrackerCellV2 else {
+                return UITableViewCell()
+            }
             cell.titleLabel.text = cellNames[1]
             cell.subLabel.text = correctFormSchedule(numbers: NewTrackerStorage.newTracker.schedule)
             cell.backgroundColor = .background
             return cell
         }
-        let cell = tableView.dequeueReusableCell(withIdentifier: NewTrackerCell.identifier, for: indexPath) as! NewTrackerCell
+        guard let cell = tableView.dequeueReusableCell(withIdentifier: NewTrackerCell.identifier, for: indexPath) as? NewTrackerCell else {
+            return UITableViewCell()
+        }
         cell.titleLabel.text = cellNames[indexPath.row]
         cell.backgroundColor = .background
         return cell

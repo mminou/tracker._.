@@ -3,8 +3,20 @@ import UIKit
 final class NewTrackerCellV2: UITableViewCell {
     static let identifier: String = "NewTrackerCellV2"
     
-    var titleLabel: UILabel!
-    var subLabel: UILabel!
+    var titleLabel: UILabel = {
+        let label = UILabel()
+        label.font = UIFont.systemFont(ofSize: 17)
+        label.textColor = UIColor(named: "Black")
+        label.translatesAutoresizingMaskIntoConstraints = false
+        return label
+    }()
+    var subLabel: UILabel = {
+        let label = UILabel()
+        label.font = UIFont.systemFont(ofSize: 17)
+        label.textColor = UIColor(named: "Gray")
+        label.translatesAutoresizingMaskIntoConstraints = false
+        return label
+    }()
     
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
@@ -15,33 +27,24 @@ final class NewTrackerCellV2: UITableViewCell {
         
     }
     
+    @available(*, unavailable)
     required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
+        nil
     }
     
     private func setupTitleLabel() {
-        let label = UILabel()
-        label.font = UIFont.systemFont(ofSize: 17)
-        label.textColor = UIColor(named: "Black")
-        label.translatesAutoresizingMaskIntoConstraints = false
-        titleLabel = label
         contentView.addSubview(titleLabel)
         NSLayoutConstraint.activate([
-            label.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
-            label.bottomAnchor.constraint(equalTo: contentView.centerYAnchor, constant: -1)
+            titleLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
+            titleLabel.bottomAnchor.constraint(equalTo: contentView.centerYAnchor, constant: -1)
         ])
     }
     
     private func setupSubLabel() {
-        let label = UILabel()
-        label.font = UIFont.systemFont(ofSize: 17)
-        label.textColor = UIColor(named: "Gray")
-        label.translatesAutoresizingMaskIntoConstraints = false
-        subLabel = label
         contentView.addSubview(subLabel)
         NSLayoutConstraint.activate([
-            label.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
-            label.topAnchor.constraint(equalTo: contentView.centerYAnchor, constant: 1)
+            subLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
+            subLabel.topAnchor.constraint(equalTo: contentView.centerYAnchor, constant: 1)
         ])
     }
     

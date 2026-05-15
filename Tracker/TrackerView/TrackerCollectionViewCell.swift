@@ -8,27 +8,71 @@ final class TrackerCollectionViewCell: UICollectionViewCell {
     
     weak var delegate: TrackerCollectionViewCellDelegate?
     
-    var id: UUID!
-    
-    var mainView: UIView!
-    private var emojiView: UIView!
-    var emojiLabel: UILabel!
-    var textLabel: UILabel!
-    private var counterView: UIView!
-    var countLabel: UILabel!
-    var buttonView: UIView!
-    var countButton: UIButton!
-    var isDone: Bool!
-    var countDays: Int!
-    var index: IndexPath!
+    var mainView: UIView = {
+        let mainView = UIView()
+        mainView.layer.cornerRadius = 16
+        mainView.layer.masksToBounds = true
+        mainView.translatesAutoresizingMaskIntoConstraints = false
+        return mainView
+    }()
+    private var emojiView: UIView = {
+        let emojiView = UIView()
+        emojiView.layer.cornerRadius = 12
+        emojiView.layer.masksToBounds = true
+        emojiView.backgroundColor = UIColor.white.withAlphaComponent(0.3)
+        emojiView.translatesAutoresizingMaskIntoConstraints = false
+        return emojiView
+    }()
+    var emojiLabel: UILabel = {
+        let emojiLabel = UILabel()
+        emojiLabel.font = UIFont.systemFont(ofSize: 16)
+        emojiLabel.translatesAutoresizingMaskIntoConstraints = false
+        return emojiLabel
+    }()
+    var textLabel: UILabel = {
+        let textLabel = UILabel()
+        textLabel.translatesAutoresizingMaskIntoConstraints = false
+        textLabel.font = UIFont.systemFont(ofSize: 12)
+        textLabel.textColor = UIColor(named: "White")
+        return textLabel
+    }()
+    private var counterView: UIView = {
+        let view = UIView()
+        view.translatesAutoresizingMaskIntoConstraints = false
+        return view
+    }()
+    var countLabel: UILabel = {
+        let label = UILabel()
+        label.font = UIFont.systemFont(ofSize: 12)
+        label.textColor = UIColor(named: "Black")
+        label.translatesAutoresizingMaskIntoConstraints = false
+        return label
+    }()
+    var buttonView: UIView = {
+        let buttonView = UIView()
+        buttonView.layer.cornerRadius = 17
+        buttonView.layer.masksToBounds = true
+        buttonView.translatesAutoresizingMaskIntoConstraints = false
+        return buttonView
+    }()
+    var countButton: UIButton = {
+        let button = UIButton()
+        button.translatesAutoresizingMaskIntoConstraints = false
+        return button
+    }()
+    var id: UUID?
+    var index: IndexPath?
+    var isDone: Bool?
+    var countDays: Int?
     
     override init(frame: CGRect) {
         super.init(frame: frame)
         setupTask()
     }
     
+    @available(*, unavailable)
     required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
+        nil
     }
     
     private func setupTask() {
@@ -43,95 +87,58 @@ final class TrackerCollectionViewCell: UICollectionViewCell {
             counterView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor),
             counterView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
             counterView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
-            self.mainView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
-            self.mainView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
+            mainView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
+            mainView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
         ])
     }
     
     private func setupTaskView() {
-        let mainView = UIView()
-        mainView.layer.cornerRadius = 16
-        mainView.layer.masksToBounds = true
-        mainView.translatesAutoresizingMaskIntoConstraints = false
-        self.mainView = mainView
         NSLayoutConstraint.activate([
-            self.mainView.heightAnchor.constraint(equalToConstant: 90),
+            mainView.heightAnchor.constraint(equalToConstant: 90),
+        ])
+        mainView.addSubview(emojiView)
+        NSLayoutConstraint.activate([
+            emojiView.heightAnchor.constraint(equalToConstant: 24),
+            emojiView.widthAnchor.constraint(equalToConstant: 24),
+            emojiView.topAnchor.constraint(equalTo: mainView.topAnchor, constant: 12),
+            emojiView.leadingAnchor.constraint(equalTo: mainView.leadingAnchor, constant: 12)
         ])
         
-        let emojiView = UIView()
-        emojiView.layer.cornerRadius = 12
-        emojiView.layer.masksToBounds = true
-        emojiView.backgroundColor = UIColor.white.withAlphaComponent(0.3)
-        emojiView.translatesAutoresizingMaskIntoConstraints = false
-        self.emojiView = emojiView
-        self.mainView.addSubview(self.emojiView)
+        emojiView.addSubview(emojiLabel)
+        emojiLabel.sizeToFit()
         NSLayoutConstraint.activate([
-            self.emojiView.heightAnchor.constraint(equalToConstant: 24),
-            self.emojiView.widthAnchor.constraint(equalToConstant: 24),
-            self.emojiView.topAnchor.constraint(equalTo: self.mainView.topAnchor, constant: 12),
-            self.emojiView.leadingAnchor.constraint(equalTo: self.mainView.leadingAnchor, constant: 12)
+            emojiLabel.centerXAnchor.constraint(equalTo: emojiView.centerXAnchor),
+            emojiLabel.centerYAnchor.constraint(equalTo: emojiView.centerYAnchor)
         ])
         
-        let emojiLabel = UILabel()
-        emojiLabel.font = UIFont.systemFont(ofSize: 16)
-        emojiLabel.translatesAutoresizingMaskIntoConstraints = false
-        self.emojiLabel = emojiLabel
-        self.emojiView.addSubview(self.emojiLabel)
-        self.emojiLabel.sizeToFit()
-        NSLayoutConstraint.activate([
-            self.emojiLabel.centerXAnchor.constraint(equalTo: self.emojiView.centerXAnchor),
-            self.emojiLabel.centerYAnchor.constraint(equalTo: self.emojiView.centerYAnchor)
-        ])
         
-        let textLabel = UILabel()
-        textLabel.translatesAutoresizingMaskIntoConstraints = false
-        textLabel.font = UIFont.systemFont(ofSize: 12)
-        textLabel.textColor = UIColor(named: "White")
-        self.textLabel = textLabel
-        self.mainView.addSubview(self.textLabel)
+        mainView.addSubview(textLabel)
         NSLayoutConstraint.activate([
-            self.textLabel.leadingAnchor.constraint(equalTo: self.mainView.leadingAnchor, constant: 12),
-            self.textLabel.trailingAnchor.constraint(equalTo: self.mainView.trailingAnchor, constant: 12),
-            self.textLabel.bottomAnchor.constraint(equalTo: self.mainView.bottomAnchor, constant: 12),
-            self.textLabel.topAnchor.constraint(equalTo: self.mainView.topAnchor, constant: 44)
+            textLabel.leadingAnchor.constraint(equalTo: mainView.leadingAnchor, constant: 12),
+            textLabel.trailingAnchor.constraint(equalTo: mainView.trailingAnchor, constant: 12),
+            textLabel.bottomAnchor.constraint(equalTo: mainView.bottomAnchor, constant: 12),
+            textLabel.topAnchor.constraint(equalTo: mainView.topAnchor, constant: 44)
         ])
     }
     
     private func setupTaskCounterView() {
-        let view = UIView()
-        view.translatesAutoresizingMaskIntoConstraints = false
-        counterView = view
         
-        let buttonView = UIView()
-        buttonView.layer.cornerRadius = 17
-        buttonView.layer.masksToBounds = true
-        buttonView.translatesAutoresizingMaskIntoConstraints = false
-        self.buttonView = buttonView
-        counterView.addSubview(self.buttonView)
+        counterView.addSubview(buttonView)
         NSLayoutConstraint.activate([
-            self.buttonView.heightAnchor.constraint(equalToConstant: 34),
-            self.buttonView.widthAnchor.constraint(equalToConstant: 34),
-            self.buttonView.topAnchor.constraint(equalTo: counterView.topAnchor, constant: 8),
-            self.buttonView.trailingAnchor.constraint(equalTo: counterView.trailingAnchor, constant: -12)
+            buttonView.heightAnchor.constraint(equalToConstant: 34),
+            buttonView.widthAnchor.constraint(equalToConstant: 34),
+            buttonView.topAnchor.constraint(equalTo: counterView.topAnchor, constant: 8),
+            buttonView.trailingAnchor.constraint(equalTo: counterView.trailingAnchor, constant: -12)
         ])
         
-        let button = UIButton()
-        button.translatesAutoresizingMaskIntoConstraints = false
-        button.addTarget(self, action: #selector(completeTask), for: .touchUpInside)
-        countButton = button
-        self.buttonView.addSubview(countButton)
+        buttonView.addSubview(countButton)
+        countButton.addTarget(self, action: #selector(completeTask), for: .touchUpInside)
         NSLayoutConstraint.activate([
-            countButton.centerXAnchor.constraint(equalTo: self.buttonView.centerXAnchor),
-            countButton.centerYAnchor.constraint(equalTo: self.buttonView.centerYAnchor),
+            countButton.centerXAnchor.constraint(equalTo: buttonView.centerXAnchor),
+            countButton.centerYAnchor.constraint(equalTo: buttonView.centerYAnchor),
             countButton.widthAnchor.constraint(equalToConstant: 25),
             countButton.heightAnchor.constraint(equalToConstant: 25)
         ])
-        
-        let label = UILabel()
-        label.font = UIFont.systemFont(ofSize: 12)
-        label.textColor = UIColor(named: "Black")
-        label.translatesAutoresizingMaskIntoConstraints = false
-        countLabel = label
         counterView.addSubview(countLabel)
         NSLayoutConstraint.activate([
             countLabel.centerYAnchor.constraint(equalTo: self.buttonView.centerYAnchor),
@@ -142,6 +149,7 @@ final class TrackerCollectionViewCell: UICollectionViewCell {
     
     @objc
     private func completeTask() {
+        guard let id, let isDone, let index else { return }
         delegate?.buttonPressed(id: id, isDone: isDone, index: index)
     }
 }

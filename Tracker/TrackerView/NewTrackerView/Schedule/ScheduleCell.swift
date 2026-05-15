@@ -3,8 +3,19 @@ import UIKit
 final class ScheduleCell: UITableViewCell {
     static let identifier: String = "ScheduleCell"
     
-    var titleLabel: UILabel!
-    var switcher: UISwitch!
+    var titleLabel: UILabel = {
+        let label = UILabel()
+        label.font = UIFont.systemFont(ofSize: 17)
+        label.textColor = UIColor(named: "Black")
+        label.translatesAutoresizingMaskIntoConstraints = false
+        return label
+    }()
+    var switcher: UISwitch = {
+        let scheduleSwitch = UISwitch()
+        scheduleSwitch.translatesAutoresizingMaskIntoConstraints = false
+        return scheduleSwitch
+    }()
+    
     var switchToggled: ((Bool) -> Void)?
     
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
@@ -14,32 +25,25 @@ final class ScheduleCell: UITableViewCell {
         setupSwitch()
     }
     
+    @available(*, unavailable)
     required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
+        nil
     }
     
     private func setupTitleLabel() {
-        let label = UILabel()
-        label.font = UIFont.systemFont(ofSize: 17)
-        label.textColor = UIColor(named: "Black")
-        label.translatesAutoresizingMaskIntoConstraints = false
-        titleLabel = label
         contentView.addSubview(titleLabel)
         NSLayoutConstraint.activate([
-            label.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
-            label.centerYAnchor.constraint(equalTo: contentView.centerYAnchor)
+            titleLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
+            titleLabel.centerYAnchor.constraint(equalTo: contentView.centerYAnchor)
         ])
     }
     
     private func setupSwitch() {
-        let scheduleSwitch = UISwitch()
-        scheduleSwitch.translatesAutoresizingMaskIntoConstraints = false
-        scheduleSwitch.addTarget(self, action: #selector(switchValueChange), for: .valueChanged)
-        switcher = scheduleSwitch
         contentView.addSubview(switcher)
+        switcher.addTarget(self, action: #selector(switchValueChange), for: .valueChanged)
         NSLayoutConstraint.activate([
-            scheduleSwitch.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
-            scheduleSwitch.centerYAnchor.constraint(equalTo: contentView.centerYAnchor)
+            switcher.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
+            switcher.centerYAnchor.constraint(equalTo: contentView.centerYAnchor)
         ])
     }
     
