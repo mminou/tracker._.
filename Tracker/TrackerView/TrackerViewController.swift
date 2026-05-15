@@ -21,7 +21,7 @@ class TrackerViewController: UIViewController {
     }()
     private var addButton: UIButton = {
         let button = UIButton(type: .system)
-        button.setImage(UIImage(named: "PlusIcon"), for: .normal)
+        button.setImage(UIImage(resource: .plusIcon), for: .normal)
         button.tintColor = UIColor(named: "Black")
         button.translatesAutoresizingMaskIntoConstraints = false
         return button
@@ -136,7 +136,7 @@ class TrackerViewController: UIViewController {
     private func setupEmptyListGroup() {
         let image = UIImageView()
         let label = UILabel()
-        image.image = UIImage(named: "EmptyListIcon")
+        image.image = UIImage(resource: .emptyListIcon)
         
         label.text = "Что будем отслеживать?"
         label.font = UIFont.systemFont(ofSize: 12, weight: .medium)
@@ -208,14 +208,12 @@ extension TrackerViewController : UICollectionViewDataSource {
                 cell.isDone = true
             }
         }
-
+        cell.countButton.tintColor = UIColor(named: "White")
         if cell.isDone ?? false {
             cell.countButton.setImage(UIImage(named: "DoneIcon")?.withRenderingMode(.alwaysTemplate), for: .normal)
-            cell.countButton.tintColor = UIColor(named: "White")
             cell.buttonView.backgroundColor = cell.buttonView.backgroundColor?.withAlphaComponent(0.3)
         } else {
             cell.countButton.setImage(UIImage(named: "PlusIcon")?.withRenderingMode(.alwaysTemplate), for: .normal)
-            cell.countButton.tintColor = UIColor(named: "White")
             cell.buttonView.backgroundColor = cell.buttonView.backgroundColor?.withAlphaComponent(1)
         }
         

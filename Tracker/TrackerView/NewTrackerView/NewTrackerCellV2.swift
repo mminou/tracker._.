@@ -50,7 +50,7 @@ final class NewTrackerCellV2: UITableViewCell {
     
     private func setupIcon() {
         let image = UIImageView()
-        image.image = UIImage(named: "ArrowIcon")
+        image.image = UIImage(resource: .arrowIcon)
         image.translatesAutoresizingMaskIntoConstraints = false
         
         contentView.addSubview(image)
