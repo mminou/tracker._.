@@ -28,14 +28,14 @@ final class ScheduleViewController: UIViewController {
     
     weak var delegate: ScheduleDelegate?
     
-    private var cellsNames: [dayOfTheWeek] = [
-        dayOfTheWeek(day: "Понедельник", isOn: false),
-        dayOfTheWeek(day: "Вторник", isOn: false),
-        dayOfTheWeek(day: "Среда", isOn: false),
-        dayOfTheWeek(day: "Четверг", isOn: false),
-        dayOfTheWeek(day: "Пятница", isOn: false),
-        dayOfTheWeek(day: "Суббота", isOn: false),
-        dayOfTheWeek(day: "Воскресенье", isOn: false)
+    private var cellsNames: [DayOfTheWeek] = [
+        DayOfTheWeek(day: "Понедельник", isOn: false),
+        DayOfTheWeek(day: "Вторник", isOn: false),
+        DayOfTheWeek(day: "Среда", isOn: false),
+        DayOfTheWeek(day: "Четверг", isOn: false),
+        DayOfTheWeek(day: "Пятница", isOn: false),
+        DayOfTheWeek(day: "Суббота", isOn: false),
+        DayOfTheWeek(day: "Воскресенье", isOn: false)
     ]
     
     override func viewDidLoad() {
@@ -90,11 +90,11 @@ final class ScheduleViewController: UIViewController {
     @objc
     private func doneAction() {
         NewTrackerStorage.newTracker.schedule = self.getSchedule(days: self.cellsNames)
-        self.delegate?.didUpdateSchedule()
+        delegate?.didUpdateSchedule()
         dismiss(animated: true)
     }
     
-    private func getSchedule(days: [dayOfTheWeek]) -> [Int] {
+    private func getSchedule(days: [DayOfTheWeek]) -> [Int] {
         let dayNumber: [String: Int] = [
             "Понедельник": 1,
             "Вторник": 2,
@@ -107,19 +107,19 @@ final class ScheduleViewController: UIViewController {
         return days.filter { $0.isOn }.compactMap { dayNumber[$0.day] }
     }
     
-    private func updateCellsNames(schedule: [Int]) -> [dayOfTheWeek] {
+    private func updateCellsNames(schedule: [Int]) -> [DayOfTheWeek] {
         let days = [
-            dayOfTheWeek(day: "Понедельник", isOn: false),
-            dayOfTheWeek(day: "Вторник", isOn: false),
-            dayOfTheWeek(day: "Среда", isOn: false),
-            dayOfTheWeek(day: "Четверг", isOn: false),
-            dayOfTheWeek(day: "Пятница", isOn: false),
-            dayOfTheWeek(day: "Суббота", isOn: false),
-            dayOfTheWeek(day: "Воскресенье", isOn: false)
+            DayOfTheWeek(day: "Понедельник", isOn: false),
+            DayOfTheWeek(day: "Вторник", isOn: false),
+            DayOfTheWeek(day: "Среда", isOn: false),
+            DayOfTheWeek(day: "Четверг", isOn: false),
+            DayOfTheWeek(day: "Пятница", isOn: false),
+            DayOfTheWeek(day: "Суббота", isOn: false),
+            DayOfTheWeek(day: "Воскресенье", isOn: false)
         ]
         return days.enumerated().map { index, day in
             let dayNumber = index + 1
-            return dayOfTheWeek(day: day.day, isOn: schedule.contains(dayNumber))
+            return DayOfTheWeek(day: day.day, isOn: schedule.contains(dayNumber))
         }
     }
 }
@@ -149,7 +149,7 @@ extension ScheduleViewController: UITableViewDataSource {
     }
 }
 
-struct dayOfTheWeek {
+struct DayOfTheWeek {
     let day: String
     var isOn: Bool
 }
