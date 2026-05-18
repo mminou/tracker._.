@@ -49,6 +49,9 @@ final class NewTrackerViewController: UIViewController {
         return label
     }()
     
+    private var regularNewTrackerTableViewConstraints: [NSLayoutConstraint] = []
+    private var compactNewTrackerTableViewConstraints: [NSLayoutConstraint] = []
+    
     private let cellNames: [String] = ["Категория", "Расписание"]
     
     weak var delegate: NewTrackerDelegate?
@@ -101,11 +104,21 @@ final class NewTrackerViewController: UIViewController {
         newTrackerTableView.register(NewTrackerCell.self, forCellReuseIdentifier: NewTrackerCell.identifier)
         newTrackerTableView.register(NewTrackerCellV2.self, forCellReuseIdentifier: NewTrackerCellV2.identifier)
         NSLayoutConstraint.activate([
+            
+        ])
+        regularNewTrackerTableViewConstraints = [
+            newTrackerTableView.topAnchor.constraint(equalTo: fieldView.bottomAnchor, constant: 24),
+            newTrackerTableView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
+            newTrackerTableView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
+            newTrackerTableView.heightAnchor.constraint(equalToConstant: 150)
+        ]
+        compactNewTrackerTableViewConstraints = [
             newTrackerTableView.topAnchor.constraint(equalTo: warningLabel.bottomAnchor, constant: 24),
             newTrackerTableView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
             newTrackerTableView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
             newTrackerTableView.heightAnchor.constraint(equalToConstant: 150)
-        ])
+        ]
+        NSLayoutConstraint.activate(regularNewTrackerTableViewConstraints)
     }
     
     private func setupWarningLabel() {
@@ -274,7 +287,17 @@ extension NewTrackerViewController: UITextFieldDelegate {
         let maxLength = 38
         
         let isHidden: Bool = updatedText.count > maxLength
+        if isHidden == true {
+            NSLayoutConstraint.deactivate(regularNewTrackerTableViewConstraints)
+            NSLayoutConstraint.activate(compactNewTrackerTableViewConstraints)
+        } else {
+            NSLayoutConstraint.deactivate(compactNewTrackerTableViewConstraints)
+            NSLayoutConstraint.activate(regularNewTrackerTableViewConstraints)
+        }
         warningLabel.isHidden = !isHidden
+        UIView.animate(withDuration: 0.3) {
+            self.view.layoutIfNeeded()
+        }
         return !isHidden
     }
 }
