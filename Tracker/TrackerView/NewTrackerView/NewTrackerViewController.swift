@@ -239,6 +239,9 @@ extension NewTrackerViewController: UITableViewDataSource {
             7: "Вс"
         
         ]
+        guard numbers.count != 7 else {
+            return "Каждый день"
+        }
         let mapped = numbers.compactMap { weekdayNames[$0] }
         return mapped.joined(separator: ", ")
     }
