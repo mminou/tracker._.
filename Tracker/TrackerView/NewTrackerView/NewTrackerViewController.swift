@@ -101,6 +101,19 @@ final class NewTrackerViewController: UIViewController {
         return view
     }()
     
+    private var createButton: UIButton = {
+        let button = UIButton(type: .system)
+        button.setTitle("Создать", for: .normal)
+        button.setTitleColor(UIColor(named: "White"), for: .normal)
+        button.titleLabel?.font = UIFont.systemFont(ofSize: 16)
+        button.layer.cornerRadius = 16
+        button.layer.masksToBounds = true
+        button.backgroundColor = UIColor(named: "Gray")
+        button.isEnabled = false
+        button.translatesAutoresizingMaskIntoConstraints = false
+        return button
+    }()
+    
     private var regularNewTrackerTableViewConstraints: [NSLayoutConstraint] = []
     private var compactNewTrackerTableViewConstraints: [NSLayoutConstraint] = []
     
@@ -148,6 +161,7 @@ final class NewTrackerViewController: UIViewController {
     }
     
     private func setupSelectNameField() {
+        selectNameField.returnKeyType = .done
         fieldView.addSubview(selectNameField)
         selectNameField.delegate = self
         NSLayoutConstraint.activate([
@@ -220,23 +234,13 @@ final class NewTrackerViewController: UIViewController {
     }
     
     private func setupCreateButton() {
-        let button = UIButton(type: .system)
-        button.setTitle("Создать", for: .normal)
-        button.setTitleColor(UIColor(named: "White"), for: .normal)
-        button.titleLabel?.font = UIFont.systemFont(ofSize: 16)
-        button.layer.cornerRadius = 16
-        button.layer.masksToBounds = true
-        button.backgroundColor = UIColor(named: "Gray")
-        button.addTarget(self, action: #selector(createAction), for: .touchUpInside)
-        button.translatesAutoresizingMaskIntoConstraints = false
-        
-        contentView.addSubview(button)
-        
+        createButton.addTarget(self, action: #selector(createAction), for: .touchUpInside)
+        contentView.addSubview(createButton)
         NSLayoutConstraint.activate([
-            button.heightAnchor.constraint(equalToConstant: 60),
-            button.leadingAnchor.constraint(equalTo: contentView.centerXAnchor, constant: 4),
-            button.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -20),
-            button.bottomAnchor.constraint(equalTo: contentView.safeAreaLayoutGuide.bottomAnchor, constant: 0)
+            createButton.heightAnchor.constraint(equalToConstant: 60),
+            createButton.leadingAnchor.constraint(equalTo: contentView.centerXAnchor, constant: 4),
+            createButton.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -20),
+            createButton.bottomAnchor.constraint(equalTo: contentView.safeAreaLayoutGuide.bottomAnchor, constant: 0)
         ])
     }
     
@@ -332,6 +336,22 @@ final class NewTrackerViewController: UIViewController {
             contentView.widthAnchor.constraint(equalTo: scrollView.widthAnchor)
         ])
     }
+    
+    private func checkingForComplianceOfElements() {
+        let isNameSet: Bool = NewTrackerStorage.newTracker.name != ""
+        let isCategorySet: Bool = NewTrackerStorage.currentCategory != ""
+        let isScheduleSet: Bool = NewTrackerStorage.newTracker.schedule != []
+        let isEmojiSet: Bool = NewTrackerStorage.newTracker.emoji != ""
+        let isColorSet: Bool = NewTrackerStorage.newTracker.color != .white
+        print("1")
+        guard isNameSet && isCategorySet && isScheduleSet && isEmojiSet && isColorSet else {
+            createButton.backgroundColor = UIColor(named: "Gray")
+            createButton.isEnabled = false
+            return
+        }
+        createButton.backgroundColor = UIColor(named: "Black")
+        createButton.isEnabled = true
+    }
 }
 
 extension NewTrackerViewController: UITableViewDataSource {
@@ -363,6 +383,7 @@ extension NewTrackerViewController: UITableViewDataSource {
         }
         cell.titleLabel.text = cellNames[indexPath.row]
         cell.backgroundColor = .background
+        checkingForComplianceOfElements()
         return cell
     }
     
@@ -403,6 +424,7 @@ extension NewTrackerViewController: UITableViewDelegate {
 extension NewTrackerViewController: UITextFieldDelegate {
     func textFieldDidEndEditing(_ textField: UITextField) {
         NewTrackerStorage.newTracker.name = textField.text ?? ""
+        checkingForComplianceOfElements()
     }
     
     func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool {
@@ -425,6 +447,11 @@ extension NewTrackerViewController: UITextFieldDelegate {
         }
         return !isHidden
     }
+    
+    func textFieldShouldReturn(_ textField: UITextField) -> Bool {
+        textField.resignFirstResponder()
+        return true
+    }
 }
 
 extension NewTrackerViewController: ScheduleDelegate {
@@ -437,11 +464,11 @@ extension NewTrackerViewController: UICollectionViewDelegate {
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         if collectionView == emojiCollectionView {
             NewTrackerStorage.newTracker.emoji = emojiCellNames[indexPath.row]
-            print(emojiCellNames[indexPath.row])
+            checkingForComplianceOfElements()
             
         } else {
             NewTrackerStorage.newTracker.color = colorCellNames[indexPath.row]
-            print(colorCellNames[indexPath.row])
+            checkingForComplianceOfElements()
         }
     }
 }
