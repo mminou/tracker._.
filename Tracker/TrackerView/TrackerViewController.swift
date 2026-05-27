@@ -52,6 +52,8 @@ class TrackerViewController: UIViewController {
     }
     private var currentDate = Date()
     
+    private let trackerCategoryStore = TrackerCategoryStore()
+    
     override func viewDidLoad() {
         super.viewDidLoad()
         
@@ -62,6 +64,8 @@ class TrackerViewController: UIViewController {
         setupSearchBar()
         setupEmptyListGroup()
         setupCollection()
+        
+        trackerCategoryStore.delegate = self
         
         currentDateTrackers(date: currentDate)
         
@@ -201,7 +205,8 @@ extension TrackerViewController : UICollectionViewDataSource {
         cell.index = indexPath
         
         cell.isDone = false
-        let currentCompletedTrackers = TrackersStorage.completedTrackers.filter { $0.id == currentTracker.id }
+        let completedTracker = TrackerRecordStore().getTrackerRecords()
+        let currentCompletedTrackers = completedTracker.filter { $0.id == currentTracker.id }
         if !currentCompletedTrackers.isEmpty {
             let currentCompletedTracker = currentCompletedTrackers.filter { isSameDate(firstDate: currentDate, secondDate: $0.date)}
             if !currentCompletedTracker.isEmpty {
@@ -275,11 +280,12 @@ extension TrackerViewController : UICollectionViewDataSource {
 
 extension TrackerViewController: TrackerCollectionViewCellDelegate {
     func buttonPressed(id: UUID, isDone: Bool, index: IndexPath ) {
+        let store = TrackerRecordStore()
         if !isDone {
             let trackerRecord = TrackerRecord(id: id, date: currentDate)
-            TrackersStorage.completedTrackers.append(trackerRecord)
+            store.addTrackerRecord(record: trackerRecord)
         } else {
-            TrackersStorage.completedTrackers.removeAll { $0.id == id && isSameDate(firstDate: currentDate, secondDate: $0.date)}
+            try? store.deleteRecords(id: id, currentDate: currentDate)
         }
         collection.reloadItems(at: [index])
     }
@@ -289,7 +295,8 @@ extension TrackerViewController  {
     private func currentDateTrackers(date: Date) {
         let day = Calendar.current.component(.weekday, from: date)
         let adjustedDay = (day + 5) % 7 + 1
-        currentCategories = TrackersStorage.categories.compactMap({ categories in
+        let store = TrackerCategoryStore()
+        currentCategories = store.trackerCategories.compactMap({ categories in
             let filteredTrackers = categories.trackers.filter { tracker in
                 tracker.schedule.contains(adjustedDay)
             }
@@ -304,5 +311,12 @@ extension TrackerViewController: NewTrackerDelegate {
             self.currentDateTrackers(date: self.currentDate)
             self.collection.reloadData()
         }
+    }
+}
+
+extension TrackerViewController: TrackerCategoryStoreDelegate {
+    func didUpdate() {
+        currentDateTrackers(date: Date())
+        collection.reloadData()
     }
 }

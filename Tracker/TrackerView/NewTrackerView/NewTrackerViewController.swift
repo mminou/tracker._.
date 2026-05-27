@@ -262,14 +262,13 @@ final class NewTrackerViewController: UIViewController {
             emoji: NewTrackerStorage.newTracker.emoji,
             schedule: NewTrackerStorage.newTracker.schedule
         )
-        guard let index = TrackersStorage.categories.firstIndex(where: {$0.title == NewTrackerStorage.currentCategory}) else {
-            let newCategory = TrackerCategory(title: NewTrackerStorage.currentCategory, trackers: [tracker])
-            TrackersStorage.categories.append(newCategory)
+        let store = TrackerCategoryStore()
+        guard let index = store.trackerCategories.firstIndex(where: {$0.title == NewTrackerStorage.currentCategory}) else {
+            try? store.addNewTrackerAndCategory(tracker: tracker, category: NewTrackerStorage.currentCategory)
             return
         }
-        let category = TrackersStorage.categories[index]
-        let updatedCategory = TrackerCategory(title: NewTrackerStorage.currentCategory, trackers: category.trackers + [tracker])
-        TrackersStorage.categories[index] = updatedCategory
+        
+        try? store.addNewTrackerToCategory(tracker: tracker, category: NewTrackerStorage.currentCategory)
     }
     
     private func setupEmojiLabel() {
