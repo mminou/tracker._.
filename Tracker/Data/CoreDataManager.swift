@@ -8,7 +8,7 @@ final class CoreDataManager {
         let container = NSPersistentContainer(name: "Tracker")
         container.loadPersistentStores { _, error in
             if let error {
-                fatalError("\(error)")
+                assertionFailure("\(error.localizedDescription)")
             }
         }
         return container

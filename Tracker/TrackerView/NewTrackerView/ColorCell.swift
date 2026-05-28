@@ -28,7 +28,7 @@ final class ColorCell: UICollectionViewCell {
     
     override var isSelected: Bool {
         didSet {
-            borderedView.isHidden = isSelected ? false : true
+            borderedView.isHidden = !isSelected
         }
     }
     

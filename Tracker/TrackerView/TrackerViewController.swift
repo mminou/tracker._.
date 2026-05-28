@@ -5,7 +5,7 @@ class TrackerViewController: UIViewController {
     private var titleLabel: UILabel = {
         let label = UILabel()
         label.text = "Трекеры"
-        label.textColor = UIColor(named: "Black")
+        label.textColor = UIColor(resource: .black)
         label.font = UIFont.systemFont(ofSize: 34, weight: .bold)
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
@@ -22,7 +22,7 @@ class TrackerViewController: UIViewController {
     private var addButton: UIButton = {
         let button = UIButton(type: .system)
         button.setImage(UIImage(resource: .plusIcon), for: .normal)
-        button.tintColor = UIColor(named: "Black")
+        button.tintColor = UIColor(resource: .black)
         button.translatesAutoresizingMaskIntoConstraints = false
         return button
     }()
@@ -57,7 +57,7 @@ class TrackerViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         
-        view.backgroundColor = UIColor(named: "White")
+        view.backgroundColor = UIColor(resource: .white)
         
         setupNavigationController()
         setupTitleLabel()
@@ -144,7 +144,7 @@ class TrackerViewController: UIViewController {
         
         label.text = "Что будем отслеживать?"
         label.font = UIFont.systemFont(ofSize: 12, weight: .medium)
-        label.textColor = UIColor(named: "Black")
+        label.textColor = UIColor(resource: .black)
         
         image.translatesAutoresizingMaskIntoConstraints = false
         label.translatesAutoresizingMaskIntoConstraints = false
@@ -213,7 +213,7 @@ extension TrackerViewController : UICollectionViewDataSource {
                 cell.isDone = true
             }
         }
-        cell.countButton.tintColor = UIColor(named: "White")
+        cell.countButton.tintColor = UIColor(resource: .white)
         if cell.isDone ?? false {
             cell.countButton.setImage(UIImage(named: "DoneIcon")?.withRenderingMode(.alwaysTemplate), for: .normal)
             cell.buttonView.backgroundColor = cell.buttonView.backgroundColor?.withAlphaComponent(0.3)

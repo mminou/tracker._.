@@ -10,7 +10,7 @@ final class NewTrackerViewController: UIViewController {
         let label = UILabel()
         label.font = UIFont.systemFont(ofSize: 16)
         label.text = "Новая привычка"
-        label.textColor = UIColor(named: "Black")
+        label.textColor = UIColor(resource: .black)
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
     }()
@@ -43,7 +43,7 @@ final class NewTrackerViewController: UIViewController {
         let label = UILabel()
         label.font = UIFont.systemFont(ofSize: 17)
         label.text = "Ограничение 38 символов"
-        label.textColor = UIColor(named: "Red")
+        label.textColor = UIColor(resource: .red)
         label.isHidden = true
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
@@ -52,7 +52,7 @@ final class NewTrackerViewController: UIViewController {
     private var emojiLabel: UILabel = {
         let label = UILabel()
         label.font = UIFont.systemFont(ofSize: 19, weight: .bold)
-        label.textColor = UIColor(named: "Black")
+        label.textColor = UIColor(resource: .black)
         label.text = "Emoji"
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
@@ -72,7 +72,7 @@ final class NewTrackerViewController: UIViewController {
     private var colorLabel: UILabel = {
         let label = UILabel()
         label.font = UIFont.systemFont(ofSize: 19, weight: .bold)
-        label.textColor = UIColor(named: "Black")
+        label.textColor = UIColor(resource: .black)
         label.text = "Цвет"
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
@@ -104,11 +104,11 @@ final class NewTrackerViewController: UIViewController {
     private var createButton: UIButton = {
         let button = UIButton(type: .system)
         button.setTitle("Создать", for: .normal)
-        button.setTitleColor(UIColor(named: "White"), for: .normal)
+        button.setTitleColor(UIColor(resource: .white), for: .normal)
         button.titleLabel?.font = UIFont.systemFont(ofSize: 16)
         button.layer.cornerRadius = 16
         button.layer.masksToBounds = true
-        button.backgroundColor = UIColor(named: "Gray")
+        button.backgroundColor = UIColor(resource: .gray)
         button.isEnabled = false
         button.translatesAutoresizingMaskIntoConstraints = false
         return button
@@ -118,8 +118,7 @@ final class NewTrackerViewController: UIViewController {
     private var compactNewTrackerTableViewConstraints: [NSLayoutConstraint] = []
     
     private let cellNames: [String] = ["Категория", "Расписание"]
-    private let emojiCellNames: [String] = ["🙂", "😻", "🌺", "🐶", "❤️", "😱", "😇", "😡", "🥶", "🤔", "🙌", "🍔", "🥦", "🏓", "🥇", "🎸", "🏝", "😪"]
-    private let colorCellNames: [UIColor] = [.colorSelection1, .colorSelection2, .colorSelection3, .colorSelection4, .colorSelection5, .colorSelection6, .colorSelection7, .colorSelection8, .colorSelection9, .colorSelection10, .colorSelection11, .colorSelection12, .colorSelection13, .colorSelection14, .colorSelection15, .colorSelection16, .colorSelection17, .colorSelection18]
+    
     
     weak var delegate: NewTrackerDelegate?
     
@@ -206,12 +205,12 @@ final class NewTrackerViewController: UIViewController {
     private func setupCancelButton() {
         let button = UIButton(type: .system)
         button.setTitle("Отменить", for: .normal)
-        button.setTitleColor(UIColor(named: "Red"), for: .normal)
+        button.setTitleColor(UIColor(resource: .red), for: .normal)
         button.titleLabel?.font = UIFont.systemFont(ofSize: 16)
         button.layer.cornerRadius = 16
         button.layer.masksToBounds = true
         button.layer.borderWidth = 1
-        button.layer.borderColor = UIColor(named: "Red")?.cgColor
+        button.layer.borderColor = UIColor(resource: .red).cgColor
         button.addTarget(self, action: #selector(cancelAction), for: .touchUpInside)
         button.translatesAutoresizingMaskIntoConstraints = false
         
@@ -344,11 +343,11 @@ final class NewTrackerViewController: UIViewController {
         let isColorSet: Bool = NewTrackerStorage.newTracker.color != .white
         print("1")
         guard isNameSet && isCategorySet && isScheduleSet && isEmojiSet && isColorSet else {
-            createButton.backgroundColor = UIColor(named: "Gray")
+            createButton.backgroundColor = UIColor(resource: .gray)
             createButton.isEnabled = false
             return
         }
-        createButton.backgroundColor = UIColor(named: "Black")
+        createButton.backgroundColor = UIColor(resource: .black)
         createButton.isEnabled = true
     }
 }
@@ -433,7 +432,7 @@ extension NewTrackerViewController: UITextFieldDelegate {
         let maxLength = 38
         
         let isHidden: Bool = updatedText.count > maxLength
-        if isHidden == true {
+        if isHidden {
             NSLayoutConstraint.deactivate(regularNewTrackerTableViewConstraints)
             NSLayoutConstraint.activate(compactNewTrackerTableViewConstraints)
         } else {
@@ -462,11 +461,11 @@ extension NewTrackerViewController: ScheduleDelegate {
 extension NewTrackerViewController: UICollectionViewDelegate {
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         if collectionView == emojiCollectionView {
-            NewTrackerStorage.newTracker.emoji = emojiCellNames[indexPath.row]
+            NewTrackerStorage.newTracker.emoji = MockData.emojiCellNames[indexPath.row]
             checkingForComplianceOfElements()
             
         } else {
-            NewTrackerStorage.newTracker.color = colorCellNames[indexPath.row]
+            NewTrackerStorage.newTracker.color = MockData.colorCellNames[indexPath.row]
             checkingForComplianceOfElements()
         }
     }
@@ -474,11 +473,7 @@ extension NewTrackerViewController: UICollectionViewDelegate {
 
 extension NewTrackerViewController: UICollectionViewDataSource {
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
-        if collectionView == emojiCollectionView {
-            return emojiCellNames.count
-        } else {
-            return colorCellNames.count
-        }
+        collectionView == emojiCollectionView ? MockData.emojiCellNames.count : MockData.colorCellNames.count
     }
     
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
@@ -486,15 +481,20 @@ extension NewTrackerViewController: UICollectionViewDataSource {
             guard let cell = collectionView.dequeueReusableCell(withReuseIdentifier: EmojiCell.identifier, for: indexPath) as? EmojiCell else {
                 return UICollectionViewCell()
             }
-            cell.emojiLabel.text = emojiCellNames[indexPath.row]
+            cell.emojiLabel.text = MockData.emojiCellNames[indexPath.row]
             return cell
         } else {
             guard let cell = collectionView.dequeueReusableCell(withReuseIdentifier: ColorCell.identifier, for: indexPath) as? ColorCell else {
                 return UICollectionViewCell()
             }
-            cell.colorView.backgroundColor = colorCellNames[indexPath.row]
-            cell.borderedView.layer.borderColor = colorCellNames[indexPath.row].withAlphaComponent(0.3).cgColor
+            cell.colorView.backgroundColor = MockData.colorCellNames[indexPath.row]
+            cell.borderedView.layer.borderColor = MockData.colorCellNames[indexPath.row].withAlphaComponent(0.3).cgColor
             return cell
         }
     }
+}
+
+private enum MockData {
+    static let emojiCellNames: [String] = ["🙂", "😻", "🌺", "🐶", "❤️", "😱", "😇", "😡", "🥶", "🤔", "🙌", "🍔", "🥦", "🏓", "🥇", "🎸", "🏝", "😪"]
+    static let colorCellNames: [UIColor] = [.colorSelection1, .colorSelection2, .colorSelection3, .colorSelection4, .colorSelection5, .colorSelection6, .colorSelection7, .colorSelection8, .colorSelection9, .colorSelection10, .colorSelection11, .colorSelection12, .colorSelection13, .colorSelection14, .colorSelection15, .colorSelection16, .colorSelection17, .colorSelection18]
 }

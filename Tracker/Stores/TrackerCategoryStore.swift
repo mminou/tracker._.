@@ -8,7 +8,6 @@ final class TrackerCategoryStore: NSObject {
     
     private let context: NSManagedObjectContext
     
-    private let colorMarshalling = UIColorMarshalling()
     
     weak var delegate: TrackerCategoryStoreDelegate?
     
@@ -61,7 +60,7 @@ final class TrackerCategoryStore: NSObject {
         let trackerCoreData = TrackerCoreData(context: context)
         trackerCoreData.id = tracker.id
         trackerCoreData.name = tracker.name
-        trackerCoreData.color = colorMarshalling.hexString(from: tracker.color)
+        trackerCoreData.color = UIColorMarshalling.hexString(from: tracker.color)
         trackerCoreData.emoji = tracker.emoji
         trackerCoreData.schedule = tracker.schedule as NSArray
         let trackerCategoryCoreData = TrackerCategoryCoreData(context: context)
@@ -81,7 +80,7 @@ final class TrackerCategoryStore: NSObject {
         let trackerCoreData = TrackerCoreData(context: context)
         trackerCoreData.id = tracker.id
         trackerCoreData.name = tracker.name
-        trackerCoreData.color = colorMarshalling.hexString(from: tracker.color)
+        trackerCoreData.color = UIColorMarshalling.hexString(from: tracker.color)
         trackerCoreData.emoji = tracker.emoji
         trackerCoreData.schedule = tracker.schedule as NSArray
         
