@@ -341,7 +341,6 @@ final class NewTrackerViewController: UIViewController {
         let isScheduleSet: Bool = NewTrackerStorage.newTracker.schedule != []
         let isEmojiSet: Bool = NewTrackerStorage.newTracker.emoji != ""
         let isColorSet: Bool = NewTrackerStorage.newTracker.color != .white
-        print("1")
         guard isNameSet && isCategorySet && isScheduleSet && isEmojiSet && isColorSet else {
             createButton.backgroundColor = UIColor(resource: .gray)
             createButton.isEnabled = false
