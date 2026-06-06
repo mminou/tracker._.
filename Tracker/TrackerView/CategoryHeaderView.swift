@@ -16,7 +16,7 @@ final class CategoryHeaderView: UICollectionReusableView {
     
     private func setupLabel() {
         label.font = UIFont.boldSystemFont(ofSize: 19)
-        label.textColor = UIColor(named: "Black")
+        label.textColor = UIColor(resource: .black)
         addSubview(label)
         label.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([

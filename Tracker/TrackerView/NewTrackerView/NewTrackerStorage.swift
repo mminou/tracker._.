@@ -2,7 +2,7 @@ import UIKit
 
 final class NewTrackerStorage {
     static let shared = NewTrackerStorage()
-    static var newTracker: NewTracker = NewTracker(name: "", schedule: [])
+    static var newTracker: NewTracker = NewTracker(name: "", schedule: [], emoji: "", color: .white)
     static var currentCategory = ""
     
     private init() {}
@@ -11,4 +11,6 @@ final class NewTrackerStorage {
 struct NewTracker {
     var name: String
     var schedule: [Int]
+    var emoji: String
+    var color: UIColor
 }

@@ -5,7 +5,7 @@ class TrackerViewController: UIViewController {
     private var titleLabel: UILabel = {
         let label = UILabel()
         label.text = "Трекеры"
-        label.textColor = UIColor(named: "Black")
+        label.textColor = UIColor(resource: .black)
         label.font = UIFont.systemFont(ofSize: 34, weight: .bold)
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
@@ -22,7 +22,7 @@ class TrackerViewController: UIViewController {
     private var addButton: UIButton = {
         let button = UIButton(type: .system)
         button.setImage(UIImage(resource: .plusIcon), for: .normal)
-        button.tintColor = UIColor(named: "Black")
+        button.tintColor = UIColor(resource: .black)
         button.translatesAutoresizingMaskIntoConstraints = false
         return button
     }()
@@ -52,16 +52,20 @@ class TrackerViewController: UIViewController {
     }
     private var currentDate = Date()
     
+    private let trackerCategoryStore = TrackerCategoryStore()
+    
     override func viewDidLoad() {
         super.viewDidLoad()
         
-        view.backgroundColor = UIColor(named: "White")
+        view.backgroundColor = UIColor(resource: .white)
         
         setupNavigationController()
         setupTitleLabel()
         setupSearchBar()
         setupEmptyListGroup()
         setupCollection()
+        
+        trackerCategoryStore.delegate = self
         
         currentDateTrackers(date: currentDate)
         
@@ -140,7 +144,7 @@ class TrackerViewController: UIViewController {
         
         label.text = "Что будем отслеживать?"
         label.font = UIFont.systemFont(ofSize: 12, weight: .medium)
-        label.textColor = UIColor(named: "Black")
+        label.textColor = UIColor(resource: .black)
         
         image.translatesAutoresizingMaskIntoConstraints = false
         label.translatesAutoresizingMaskIntoConstraints = false
@@ -201,14 +205,15 @@ extension TrackerViewController : UICollectionViewDataSource {
         cell.index = indexPath
         
         cell.isDone = false
-        let currentCompletedTrackers = TrackersStorage.completedTrackers.filter { $0.id == currentTracker.id }
+        let completedTracker = TrackerRecordStore().getTrackerRecords()
+        let currentCompletedTrackers = completedTracker.filter { $0.id == currentTracker.id }
         if !currentCompletedTrackers.isEmpty {
             let currentCompletedTracker = currentCompletedTrackers.filter { isSameDate(firstDate: currentDate, secondDate: $0.date)}
             if !currentCompletedTracker.isEmpty {
                 cell.isDone = true
             }
         }
-        cell.countButton.tintColor = UIColor(named: "White")
+        cell.countButton.tintColor = UIColor(resource: .white)
         if cell.isDone ?? false {
             cell.countButton.setImage(UIImage(named: "DoneIcon")?.withRenderingMode(.alwaysTemplate), for: .normal)
             cell.buttonView.backgroundColor = cell.buttonView.backgroundColor?.withAlphaComponent(0.3)
@@ -275,11 +280,12 @@ extension TrackerViewController : UICollectionViewDataSource {
 
 extension TrackerViewController: TrackerCollectionViewCellDelegate {
     func buttonPressed(id: UUID, isDone: Bool, index: IndexPath ) {
+        let store = TrackerRecordStore()
         if !isDone {
             let trackerRecord = TrackerRecord(id: id, date: currentDate)
-            TrackersStorage.completedTrackers.append(trackerRecord)
+            store.addTrackerRecord(record: trackerRecord)
         } else {
-            TrackersStorage.completedTrackers.removeAll { $0.id == id && isSameDate(firstDate: currentDate, secondDate: $0.date)}
+            try? store.deleteRecords(id: id, currentDate: currentDate)
         }
         collection.reloadItems(at: [index])
     }
@@ -289,7 +295,8 @@ extension TrackerViewController  {
     private func currentDateTrackers(date: Date) {
         let day = Calendar.current.component(.weekday, from: date)
         let adjustedDay = (day + 5) % 7 + 1
-        currentCategories = TrackersStorage.categories.compactMap({ categories in
+        let store = TrackerCategoryStore()
+        currentCategories = store.trackerCategories.compactMap({ categories in
             let filteredTrackers = categories.trackers.filter { tracker in
                 tracker.schedule.contains(adjustedDay)
             }
@@ -304,5 +311,12 @@ extension TrackerViewController: NewTrackerDelegate {
             self.currentDateTrackers(date: self.currentDate)
             self.collection.reloadData()
         }
+    }
+}
+
+extension TrackerViewController: TrackerCategoryStoreDelegate {
+    func didUpdate() {
+        currentDateTrackers(date: Date())
+        collection.reloadData()
     }
 }
