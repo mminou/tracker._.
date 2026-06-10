@@ -33,6 +33,8 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     func showMainScreen() {
         
         let trackerViewController = TrackerViewController()
+        let viewModel = TrackerViewModel()
+        trackerViewController.initialize(viewModel: viewModel)
         let navController = UINavigationController(rootViewController: trackerViewController)
         navController.tabBarItem = UITabBarItem(title: "Трекеры", image: .trackerIcon, tag: 0)
         

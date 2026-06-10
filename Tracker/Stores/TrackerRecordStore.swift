@@ -31,10 +31,9 @@ final class TrackerRecordStore: NSObject {
     }
     
     func deleteRecords(id: UUID, currentDate: Date) throws {
-        let targetDate = Date()
         let calendar = Calendar.current
-        let startOfDay = calendar.startOfDay(for: targetDate)
-        let endOfDay = calendar.date(byAdding: DateComponents(day: 1, second: -1), to: startOfDay) ?? targetDate
+        let startOfDay = calendar.startOfDay(for: currentDate)
+        let endOfDay = calendar.date(byAdding: DateComponents(day: 1, second: -1), to: startOfDay) ?? currentDate
         
         let request: NSFetchRequest<TrackerRecordCoreData> = TrackerRecordCoreData.fetchRequest()
         request.predicate = NSPredicate(format: "id == %@ AND date >= %@ AND date <= %@", id as CVarArg, startOfDay as CVarArg, endOfDay as CVarArg)

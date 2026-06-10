@@ -45,11 +45,8 @@ class TrackerViewController: UIViewController {
         return collection
     }()
     
-    private var currentCategories: [TrackerCategory] = [] {
-        didSet {
-            shouldShowCollection()
-        }
-    }
+    private var viewModel: TrackerViewModel?
+    
     private var currentDate = Date()
     
     private let trackerCategoryStore = TrackerCategoryStore()
@@ -67,9 +64,22 @@ class TrackerViewController: UIViewController {
         
         trackerCategoryStore.delegate = self
         
-        currentDateTrackers(date: currentDate)
+        viewModel?.currentDateTrackers(date: currentDate)
         
         collection.reloadData()
+    }
+    
+    func initialize(viewModel: TrackerViewModel) {
+        self.viewModel = viewModel
+        bind()
+    }
+    
+    private func bind() {
+        guard let viewModel = viewModel else { return }
+        
+        viewModel.onCategoryChanged = { [weak self] _ in
+            self?.collection.isHidden = viewModel.shouldShowCollection
+        }
     }
     
     private func setupNavigationController() {
@@ -111,13 +121,9 @@ class TrackerViewController: UIViewController {
         currentDate = picker.date
         
         UIView.transition(with: collection, duration: 0.3, options: .transitionCrossDissolve) {
-            self.currentDateTrackers(date: self.currentDate)
+            self.viewModel?.currentDateTrackers(date: self.currentDate)
             self.collection.reloadData()
         }
-    }
-    
-    private func shouldShowCollection() {
-        collection.isHidden = currentCategories.isEmpty
     }
 
     private func setupTitleLabel() {
@@ -188,7 +194,7 @@ extension TrackerViewController: UICollectionViewDelegateFlowLayout {
 
 extension TrackerViewController : UICollectionViewDataSource {
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
-        currentCategories[section].trackers.count
+        viewModel?.numberOfItemsInSection(section: section) ?? 0
     }
     
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
@@ -196,7 +202,9 @@ extension TrackerViewController : UICollectionViewDataSource {
             return UICollectionViewCell()
         }
         
-        let currentTracker = currentCategories[indexPath.section].trackers[indexPath.row]
+        guard let viewModel = viewModel else { return UICollectionViewCell() }
+        
+        let currentTracker = viewModel.currentTracker(indexPathSection: indexPath.section, indexPathRow: indexPath.row)
         cell.id = currentTracker.id
         cell.mainView.backgroundColor = currentTracker.color
         cell.buttonView.backgroundColor = currentTracker.color
@@ -204,15 +212,8 @@ extension TrackerViewController : UICollectionViewDataSource {
         cell.textLabel.text = currentTracker.name
         cell.index = indexPath
         
-        cell.isDone = false
-        let completedTracker = TrackerRecordStore().getTrackerRecords()
-        let currentCompletedTrackers = completedTracker.filter { $0.id == currentTracker.id }
-        if !currentCompletedTrackers.isEmpty {
-            let currentCompletedTracker = currentCompletedTrackers.filter { isSameDate(firstDate: currentDate, secondDate: $0.date)}
-            if !currentCompletedTracker.isEmpty {
-                cell.isDone = true
-            }
-        }
+        cell.isDone = viewModel.isDoneCell(currentTrackerId: currentTracker.id, currentDate: currentDate)
+        
         cell.countButton.tintColor = UIColor(resource: .white)
         if cell.isDone ?? false {
             cell.countButton.setImage(UIImage(named: "DoneIcon")?.withRenderingMode(.alwaysTemplate), for: .normal)
@@ -222,9 +223,9 @@ extension TrackerViewController : UICollectionViewDataSource {
             cell.buttonView.backgroundColor = cell.buttonView.backgroundColor?.withAlphaComponent(1)
         }
         
-        let countDays = currentCompletedTrackers.count
+        let countDays = viewModel.currentCompletedTrackers(currentTrackerId: currentTracker.id).count
         cell.countDays = countDays
-        cell.countLabel.text = correctDayForm(daysCount: countDays)
+        cell.countLabel.text = viewModel.correctDayForm(daysCount: countDays)
         
         cell.countButton.isEnabled = !( Calendar.current.compare(currentDate, to: Date(), toGranularity: .day) == .orderedDescending )
         
@@ -233,32 +234,12 @@ extension TrackerViewController : UICollectionViewDataSource {
         return cell
     }
     
-    private func isSameDate(firstDate: Date, secondDate: Date) -> Bool {
-        let firstComponents = Calendar.current.dateComponents([.year, .month, .day], from: firstDate)
-        let secondComponents = Calendar.current.dateComponents([.year, .month, .day], from: secondDate)
-        return firstComponents.year == secondComponents.year && firstComponents.month == secondComponents.month && firstComponents.day == secondComponents.day
-    }
     
-    private func correctDayForm(daysCount: Int) -> String {
-        let remainder10 = daysCount % 10
-        let remainder100 = daysCount % 100
-        if remainder100 >= 11 && remainder100 <= 14 {
-            return "\(daysCount) дней"
-        }
-        switch remainder10 {
-        case 1:
-            return "\(daysCount) день"
-        case 2,3,4:
-            return "\(daysCount) дня"
-        default:
-            return "\(daysCount) дней"
-        }
-    }
     
     // MARK: - Sections
     
     func numberOfSections(in collectionView: UICollectionView) -> Int {
-        currentCategories.count
+        viewModel?.numberOfSections() ?? 0
     }
     
     func collectionView(_ collectionView: UICollectionView, viewForSupplementaryElementOfKind kind: String, at indexPath: IndexPath) -> UICollectionReusableView {
@@ -268,7 +249,9 @@ extension TrackerViewController : UICollectionViewDataSource {
         guard let header = collectionView.dequeueReusableSupplementaryView(ofKind: kind, withReuseIdentifier: "Header", for: indexPath) as? CategoryHeaderView else {
             return UICollectionReusableView()
         }
-        let title = currentCategories[indexPath.section].title
+        
+        guard let viewModel = viewModel else { return UICollectionReusableView() }
+        let title = viewModel.headerTitle(indexPathSection: indexPath.section)
         header.label.text = title
         return header
     }
@@ -280,35 +263,15 @@ extension TrackerViewController : UICollectionViewDataSource {
 
 extension TrackerViewController: TrackerCollectionViewCellDelegate {
     func buttonPressed(id: UUID, isDone: Bool, index: IndexPath ) {
-        let store = TrackerRecordStore()
-        if !isDone {
-            let trackerRecord = TrackerRecord(id: id, date: currentDate)
-            store.addTrackerRecord(record: trackerRecord)
-        } else {
-            try? store.deleteRecords(id: id, currentDate: currentDate)
-        }
+        viewModel?.cellButtonPressed(id: id, isDone: isDone, currentDate: currentDate)
         collection.reloadItems(at: [index])
-    }
-}
-
-extension TrackerViewController  {
-    private func currentDateTrackers(date: Date) {
-        let day = Calendar.current.component(.weekday, from: date)
-        let adjustedDay = (day + 5) % 7 + 1
-        let store = TrackerCategoryStore()
-        currentCategories = store.trackerCategories.compactMap({ categories in
-            let filteredTrackers = categories.trackers.filter { tracker in
-                tracker.schedule.contains(adjustedDay)
-            }
-            return filteredTrackers.isEmpty ? nil : TrackerCategory(title: categories.title, trackers: filteredTrackers)
-        })
     }
 }
 
 extension TrackerViewController: NewTrackerDelegate {
     func didNewTrackerCreate() {
         UIView.transition(with: collection, duration: 0.3, options: .transitionCrossDissolve) {
-            self.currentDateTrackers(date: self.currentDate)
+            self.viewModel?.currentDateTrackers(date: self.currentDate)
             self.collection.reloadData()
         }
     }
@@ -316,7 +279,7 @@ extension TrackerViewController: NewTrackerDelegate {
 
 extension TrackerViewController: TrackerCategoryStoreDelegate {
     func didUpdate() {
-        currentDateTrackers(date: Date())
+        viewModel?.currentDateTrackers(date: Date())
         collection.reloadData()
     }
 }
