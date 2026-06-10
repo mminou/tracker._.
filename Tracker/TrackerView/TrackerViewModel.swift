@@ -12,6 +12,14 @@ final class TrackerViewModel {
         currentCategories.isEmpty
     }
     var onCategoryChanged: Binding<Void>?
+    var categoryDidUpdate: Binding<Void>?
+    
+    private let trackerCategoryStore = TrackerCategoryStore()
+    private let trackerRecordStore = TrackerRecordStore()
+    
+    func setDelegate() {
+        trackerCategoryStore.delegate = self
+    }
     
     func numberOfItemsInSection(section: Int) -> Int {
         currentCategories[section].trackers.count
@@ -34,7 +42,7 @@ final class TrackerViewModel {
     }
     
     func currentCompletedTrackers(currentTrackerId: UUID) -> [TrackerRecord]  {
-        let completedTracker = TrackerRecordStore().getTrackerRecords()
+        let completedTracker = trackerRecordStore.getTrackerRecords()
         return completedTracker.filter { $0.id == currentTrackerId }
     }
     
@@ -69,13 +77,12 @@ final class TrackerViewModel {
     }
     
     func cellButtonPressed(id: UUID, isDone: Bool, currentDate: Date) {
-        let store = TrackerRecordStore()
         if !isDone {
             let trackerRecord = TrackerRecord(id: id, date: currentDate)
-            store.addTrackerRecord(record: trackerRecord)
+            trackerRecordStore.addTrackerRecord(record: trackerRecord)
         } else {
             do {
-                try store.deleteRecords(id: id, currentDate: currentDate)
+                try trackerRecordStore.deleteRecords(id: id, currentDate: currentDate)
             } catch {
                 print(error.localizedDescription)
             }
@@ -85,12 +92,18 @@ final class TrackerViewModel {
     func currentDateTrackers(date: Date) {
         let day = Calendar.current.component(.weekday, from: date)
         let adjustedDay = (day + 5) % 7 + 1
-        let store = TrackerCategoryStore()
-        currentCategories = store.trackerCategories.compactMap({ categories in
+        currentCategories = trackerCategoryStore.trackerCategories.compactMap({ categories in
             let filteredTrackers = categories.trackers.filter { tracker in
                 tracker.schedule.contains(adjustedDay)
             }
             return filteredTrackers.isEmpty ? nil : TrackerCategory(title: categories.title, trackers: filteredTrackers)
         })
+    }
+}
+
+extension TrackerViewModel: TrackerCategoryStoreDelegate {
+    func didUpdate() {
+        currentDateTrackers(date: Date())
+        categoryDidUpdate?(())
     }
 }

@@ -49,7 +49,6 @@ class TrackerViewController: UIViewController {
     
     private var currentDate = Date()
     
-    private let trackerCategoryStore = TrackerCategoryStore()
     
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -62,8 +61,7 @@ class TrackerViewController: UIViewController {
         setupEmptyListGroup()
         setupCollection()
         
-        trackerCategoryStore.delegate = self
-        
+        viewModel?.setDelegate()
         viewModel?.currentDateTrackers(date: currentDate)
         
         collection.reloadData()
@@ -79,6 +77,10 @@ class TrackerViewController: UIViewController {
         
         viewModel.onCategoryChanged = { [weak self] _ in
             self?.collection.isHidden = viewModel.shouldShowCollection
+        }
+        
+        viewModel.categoryDidUpdate = { [weak self] _ in
+            self?.collection.reloadData()
         }
     }
     
@@ -274,12 +276,5 @@ extension TrackerViewController: NewTrackerDelegate {
             self.viewModel?.currentDateTrackers(date: self.currentDate)
             self.collection.reloadData()
         }
-    }
-}
-
-extension TrackerViewController: TrackerCategoryStoreDelegate {
-    func didUpdate() {
-        viewModel?.currentDateTrackers(date: Date())
-        collection.reloadData()
     }
 }

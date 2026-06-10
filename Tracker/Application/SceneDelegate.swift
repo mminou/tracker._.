@@ -21,11 +21,16 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 //        window?.rootViewController = tabBarController
 //        window?.makeKeyAndVisible()
         
-        let onboardingController = OnboardingViewController(transitionStyle: .scroll, navigationOrientation: .horizontal, options: nil)
-        onboardingController.finished = { [weak self] in
-            self?.showMainScreen()
+        if HasSeenOnboarding.has {
+            showMainScreen()
+        } else {
+            let onboardingController = OnboardingViewController(transitionStyle: .scroll, navigationOrientation: .horizontal, options: nil)
+            onboardingController.finished = { [weak self] in
+                self?.showMainScreen()
+            }
+            window?.rootViewController = onboardingController
         }
-        window?.rootViewController = onboardingController
+        
         window?.makeKeyAndVisible()
         
     }

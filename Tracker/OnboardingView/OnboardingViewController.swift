@@ -115,6 +115,7 @@ final class OnboardingViewController: UIPageViewController {
     
     @objc
     private func toMainScreen() {
+        HasSeenOnboarding.has = true
         finished?()
     }
     
