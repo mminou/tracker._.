@@ -27,6 +27,7 @@ final class OnboardingViewController: UIPageViewController {
         let button = UIButton(type: .system)
         button.setTitleColor(UIColor(named: "White"), for: .normal)
         button.setTitle("Вот это технологии!", for: .normal)
+        button.titleLabel?.font = UIFont.systemFont(ofSize: 16)
         button.translatesAutoresizingMaskIntoConstraints = false
         return button
     }()
