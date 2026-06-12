@@ -8,7 +8,6 @@ final class TrackerCategoryStore: NSObject {
     
     private let context: NSManagedObjectContext
     
-    
     weak var delegate: TrackerCategoryStoreDelegate?
     
     private lazy var fetchedResultsController: NSFetchedResultsController<TrackerCategoryCoreData> = {
@@ -85,6 +84,34 @@ final class TrackerCategoryStore: NSObject {
         trackerCoreData.schedule = tracker.schedule as NSArray
         
         trackerCoreData.trackerCategory = existingCategory
+        
+        try context.save()
+    }
+    
+    func renameCategory(category: String, newTitle: String) throws {
+        let fetchRequest: NSFetchRequest<TrackerCategoryCoreData> = TrackerCategoryCoreData.fetchRequest()
+        fetchRequest.predicate = NSPredicate(format: "title == %@", category)
+        let categories = try context.fetch(fetchRequest)
+        guard let existingCategory = categories.first else { return }
+        
+        existingCategory.title = newTitle
+        
+        try context.save()
+    }
+    
+    func deleteCategory(category: String) throws {
+        let fetchRequest: NSFetchRequest<TrackerCategoryCoreData> = TrackerCategoryCoreData.fetchRequest()
+        fetchRequest.predicate = NSPredicate(format: "title == %@", category)
+        let categories = try context.fetch(fetchRequest)
+        guard let existingCategory = categories.first else { return }
+        
+        context.delete(existingCategory)
+        try context.save()
+    }
+    
+    func createNewCategory(name: String) throws {
+        let trackerCategoryCoreData = TrackerCategoryCoreData(context: context)
+        trackerCategoryCoreData.title = name
         
         try context.save()
     }
