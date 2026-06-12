@@ -83,15 +83,15 @@ final class OnboardingViewController: UIPageViewController {
             setViewControllers([first], direction: .forward, animated: true, completion: nil)
         }
         
-        setupPageControl()
         setupButton()
+        setupPageControl()
     }
     
     private func setupPageControl() {
         view.addSubview(pageControl)
         
         NSLayoutConstraint.activate([
-            pageControl.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+            pageControl.bottomAnchor.constraint(equalTo: continueButton.topAnchor, constant: -24),
             pageControl.centerXAnchor.constraint(equalTo: view.centerXAnchor)
         ])
     }
