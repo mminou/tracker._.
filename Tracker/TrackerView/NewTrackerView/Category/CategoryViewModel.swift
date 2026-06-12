@@ -35,7 +35,6 @@ final class CategoryViewModel {
         } catch {
             print(error.localizedDescription)
         }
-        //loadCategories()
     }
     
     func createNewCategory(name: String) {
@@ -44,7 +43,6 @@ final class CategoryViewModel {
         } catch {
             print(error.localizedDescription)
         }
-        //loadCategories()
     }
     
     func deleteCategory(name: String) {
@@ -53,7 +51,32 @@ final class CategoryViewModel {
         } catch {
             print(error.localizedDescription)
         }
-        //loadCategories()
+    }
+    
+    func updateCellsNames(category: String, onSelectedCategories: inout [IsSelectedCategory]) {
+        for index in onSelectedCategories.indices {
+            onSelectedCategories[index].isSelect = onSelectedCategories[index].name == category
+        }
+    }
+    
+    func numberOfRowsInSection() -> Int {
+        categories.count
+    }
+    
+    func currentCellName(indexPath: Int) -> String {
+        categories[indexPath].name
+    }
+    
+    func currentCellIsSelect(indexPath: Int) -> Bool {
+        !categories[indexPath].isSelect
+    }
+    
+    func storeCurrentCategory(indexPath: Int) {
+        NewTrackerStorage.currentCategory = categories[indexPath].name
+    }
+    
+    func prepare() {
+        updateCellsNames(category: NewTrackerStorage.currentCategory, onSelectedCategories: &categories)
     }
 }
 

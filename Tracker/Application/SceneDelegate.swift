@@ -9,18 +9,6 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         guard let windowScene = (scene as? UIWindowScene) else { return }
         window = UIWindow(windowScene: windowScene)
         
-//        let trackerViewController = TrackerViewController()
-//        let navController = UINavigationController(rootViewController: trackerViewController)
-//        navController.tabBarItem = UITabBarItem(title: "Трекеры", image: .trackerIcon, tag: 0)
-//        
-//        let statisticsViewController = StatisticsViewController()
-//        statisticsViewController.tabBarItem = UITabBarItem(title: "Статистика", image: .statisticsIcon, tag: 1)
-//        
-//        let tabBarController = UITabBarController()
-//        tabBarController.viewControllers = [navController, statisticsViewController]
-//        window?.rootViewController = tabBarController
-//        window?.makeKeyAndVisible()
-        
         if HasSeenOnboarding.has {
             showMainScreen()
         } else {

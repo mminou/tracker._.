@@ -55,7 +55,7 @@ final class CategoryViewController: UIViewController {
         super.viewDidLoad()
         viewModel.setDelegate()
         bind()
-        updateCellsNames(category: NewTrackerStorage.currentCategory, onSelectedCategories: &viewModel.categories)
+        viewModel.prepare()
         setupTitleLabel()
         setupDoneButton()
         setupPlaceholder()
@@ -168,12 +168,6 @@ final class CategoryViewController: UIViewController {
         ])
     }
     
-    private func updateCellsNames(category: String, onSelectedCategories: inout [IsSelectedCategory]) {
-        for index in onSelectedCategories.indices {
-            onSelectedCategories[index].isSelect = onSelectedCategories[index].name == category
-        }
-    }
-    
     private func isCategoriesEmpty() {
         categoryTableView.isHidden = viewModel.categories.isEmpty
         placeholder.isHidden = !viewModel.categories.isEmpty
@@ -202,8 +196,6 @@ extension CategoryViewController: UITableViewDelegate {
         
         let deleteAction = UIAlertAction(title: "Удалить", style: .destructive) { _ in
             self.viewModel.deleteCategory(name: name)
-            //self.viewModel.loadCategories()
-            //self.categoryTableView.reloadData()
         }
         let cancelAction = UIAlertAction(title: "Отменить", style: .cancel)
         
@@ -215,23 +207,22 @@ extension CategoryViewController: UITableViewDelegate {
 
 extension CategoryViewController: UITableViewDataSource {
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        return viewModel.categories.count
+        viewModel.numberOfRowsInSection()
     }
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         guard let cell = tableView.dequeueReusableCell(withIdentifier: CategoryCell.identifier, for: indexPath) as? CategoryCell else {
             return UITableViewCell()
         }
-        let currentCell = viewModel.categories[indexPath.row]
-        cell.titleLabel.text = currentCell.name
-        cell.image.isHidden = !currentCell.isSelect
+        cell.titleLabel.text = viewModel.currentCellName(indexPath: indexPath.row)
+        cell.image.isHidden = viewModel.currentCellIsSelect(indexPath: indexPath.row)
         cell.backgroundColor = .background
         return cell
     }
     
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-        updateCellsNames(category: viewModel.categories[indexPath.row].name, onSelectedCategories: &viewModel.categories)
-        NewTrackerStorage.currentCategory = viewModel.categories[indexPath.row].name
+        viewModel.updateCellsNames(category: viewModel.categories[indexPath.row].name, onSelectedCategories: &viewModel.categories)
+        viewModel.storeCurrentCategory(indexPath: indexPath.row)
         delegate?.didUpdateCategory()
         tableView.reloadData()
     }
@@ -240,14 +231,12 @@ extension CategoryViewController: UITableViewDataSource {
 extension CategoryViewController: RenameCategoryDelegate {
     func didRenameCategory(newName: String) {
         viewModel.renameCategory(index: currentSelectedIndex, newName: newName)
-        //viewModel.loadCategories()
     }
 }
 
 extension CategoryViewController: CreateNewCategoryDelegate {
     func didCreateNewCategory(name: String) {
         viewModel.createNewCategory(name: name)
-        //viewModel.loadCategories()
     }
 }
 
