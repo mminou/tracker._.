@@ -11,7 +11,7 @@ final class CategoryViewModel {
     
     var onCategoryChanged: Binding<Void>?
     
-    func setDelegate() {
+    private func setDelegate() {
         trackerCategoryStore.delegate = self
         loadCategories()
     }
@@ -77,6 +77,11 @@ final class CategoryViewModel {
     
     func prepare() {
         updateCellsNames(category: NewTrackerStorage.currentCategory, onSelectedCategories: &categories)
+        setDelegate()
+    }
+    
+    func isEmptyCategory() -> Bool {
+        categories.isEmpty
     }
 }
 

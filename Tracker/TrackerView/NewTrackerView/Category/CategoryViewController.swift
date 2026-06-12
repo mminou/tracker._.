@@ -53,9 +53,8 @@ final class CategoryViewController: UIViewController {
     
     override func viewDidLoad() {
         super.viewDidLoad()
-        viewModel.setDelegate()
-        bind()
         viewModel.prepare()
+        bind()
         setupTitleLabel()
         setupDoneButton()
         setupPlaceholder()
@@ -169,8 +168,8 @@ final class CategoryViewController: UIViewController {
     }
     
     private func isCategoriesEmpty() {
-        categoryTableView.isHidden = viewModel.categories.isEmpty
-        placeholder.isHidden = !viewModel.categories.isEmpty
+        categoryTableView.isHidden = viewModel.isEmptyCategory()
+        placeholder.isHidden = !viewModel.isEmptyCategory()
     }
 }
 
@@ -181,11 +180,11 @@ extension CategoryViewController: UITableViewDelegate {
             let editAction = UIAction(title: "Редактировать") { _ in
                 let renameCategoryViewController = RenameCategoryViewController()
                 renameCategoryViewController.delegate = self
-                renameCategoryViewController.oldName = self.viewModel.categories[indexPath.row].name
+                renameCategoryViewController.oldName = self.viewModel.currentCellName(indexPath: indexPath.row)
                 self.present(renameCategoryViewController, animated: true)
             }
             let deleteAction = UIAction(title: "Удалить", attributes: .destructive) { _ in
-                self.showDeleteConfirmAlert(name: self.viewModel.categories[indexPath.row].name)
+                self.showDeleteConfirmAlert(name: self.viewModel.currentCellName(indexPath: indexPath.row))
             }
             return UIMenu(children: [editAction, deleteAction])
         }
