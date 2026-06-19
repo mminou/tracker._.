@@ -26,7 +26,7 @@ final class OnboardingViewController: UIPageViewController {
     private var continueButton: UIButton = {
         let button = UIButton(type: .system)
         button.setTitleColor(UIColor(named: "White"), for: .normal)
-        button.setTitle("Вот это технологии!", for: .normal)
+        button.setTitle(NSLocalizedString("this_is_elon_musk", comment: ""), for: .normal)
         button.titleLabel?.font = UIFont.systemFont(ofSize: 16)
         button.translatesAutoresizingMaskIntoConstraints = false
         return button
@@ -39,7 +39,7 @@ final class OnboardingViewController: UIPageViewController {
         label.numberOfLines = 2
         label.textAlignment = .center
         label.textColor = UIColor(named: "Black")
-        label.text = "Отслеживайте только то, что хотите"
+        label.text = NSLocalizedString("only_what_you_want", comment: "")
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
     }()
@@ -56,7 +56,7 @@ final class OnboardingViewController: UIPageViewController {
         label.numberOfLines = 2
         label.textAlignment = .center
         label.textColor = UIColor(named: "Black")
-        label.text = "Даже если это не литры воды и йога"
+        label.text = NSLocalizedString("water_and_yoga", comment: "")
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
     }()

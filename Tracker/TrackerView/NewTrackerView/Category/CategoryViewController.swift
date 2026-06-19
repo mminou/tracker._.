@@ -9,7 +9,7 @@ final class CategoryViewController: UIViewController {
     private var titleLabel: UILabel = {
         let label = UILabel()
         label.font = UIFont.systemFont(ofSize: 16)
-        label.text = "Категория"
+        label.text = NSLocalizedString("category", comment: "")
         label.textColor = UIColor(resource: .black)
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
@@ -109,7 +109,7 @@ final class CategoryViewController: UIViewController {
     
     private func setupDoneButton() {
         let button = UIButton(type: .system)
-        button.setTitle("Добавить категорию", for: .normal)
+        button.setTitle(NSLocalizedString("add_category", comment: ""), for: .normal)
         button.setTitleColor(UIColor(resource: .white), for: .normal)
         button.titleLabel?.font = UIFont.systemFont(ofSize: 16)
         button.layer.cornerRadius = 16
@@ -143,7 +143,7 @@ final class CategoryViewController: UIViewController {
         label.textColor = UIColor(named: "Black")
         label.numberOfLines = 2
         label.textAlignment = .center
-        label.text = "Привычки и события можно объединить по смыслу"
+        label.text = NSLocalizedString("habits_and_events", comment: "")
         image.translatesAutoresizingMaskIntoConstraints = false
         label.translatesAutoresizingMaskIntoConstraints = false
         placeholder.addSubview(image)
@@ -177,13 +177,13 @@ extension CategoryViewController: UITableViewDelegate {
     func tableView(_ tableView: UITableView, contextMenuConfigurationForRowAt indexPath: IndexPath, point: CGPoint) -> UIContextMenuConfiguration? {
         UIContextMenuConfiguration() { _ in
             self.currentSelectedIndex = indexPath.row
-            let editAction = UIAction(title: "Редактировать") { _ in
+            let editAction = UIAction(title: NSLocalizedString("edit", comment: "")) { _ in
                 let renameCategoryViewController = RenameCategoryViewController()
                 renameCategoryViewController.delegate = self
                 renameCategoryViewController.oldName = self.viewModel.currentCellName(indexPath: indexPath.row)
                 self.present(renameCategoryViewController, animated: true)
             }
-            let deleteAction = UIAction(title: "Удалить", attributes: .destructive) { _ in
+            let deleteAction = UIAction(title: NSLocalizedString("delete", comment: ""), attributes: .destructive) { _ in
                 self.showDeleteConfirmAlert(name: self.viewModel.currentCellName(indexPath: indexPath.row))
             }
             return UIMenu(children: [editAction, deleteAction])
@@ -191,12 +191,12 @@ extension CategoryViewController: UITableViewDelegate {
     }
     
     private func showDeleteConfirmAlert(name: String) {
-        let alert = UIAlertController(title: "Эта категория точно не нужна?", message: nil, preferredStyle: .alert)
+        let alert = UIAlertController(title: NSLocalizedString("category_needed", comment: ""), message: nil, preferredStyle: .alert)
         
-        let deleteAction = UIAlertAction(title: "Удалить", style: .destructive) { _ in
+        let deleteAction = UIAlertAction(title: NSLocalizedString("delete", comment: ""), style: .destructive) { _ in
             self.viewModel.deleteCategory(name: name)
         }
-        let cancelAction = UIAlertAction(title: "Отменить", style: .cancel)
+        let cancelAction = UIAlertAction(title: NSLocalizedString("cancel", comment: ""), style: .cancel)
         
         alert.addAction(deleteAction)
         alert.addAction(cancelAction)

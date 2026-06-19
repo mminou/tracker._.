@@ -9,7 +9,7 @@ final class RenameCategoryViewController: UIViewController {
     private var titleLabel: UILabel = {
         let label = UILabel()
         label.font = UIFont.systemFont(ofSize: 16)
-        label.text = "Редактирование категории"
+        label.text = NSLocalizedString("editing_category", comment: "")
         label.textColor = UIColor(resource: .black)
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
@@ -17,7 +17,7 @@ final class RenameCategoryViewController: UIViewController {
     
     private var selectNameField: UITextField = {
         let field = UITextField()
-        field.placeholder = "Введите название категории"
+        field.placeholder = NSLocalizedString("enter_category_name", comment: "")
         field.font = UIFont.systemFont(ofSize: 17)
         field.translatesAutoresizingMaskIntoConstraints = false
         return field
@@ -54,7 +54,7 @@ final class RenameCategoryViewController: UIViewController {
     
     private func setupDoneButton() {
         let button = UIButton(type: .system)
-        button.setTitle("Готово", for: .normal)
+        button.setTitle(NSLocalizedString("done", comment: ""), for: .normal)
         button.setTitleColor(UIColor(resource: .white), for: .normal)
         button.titleLabel?.font = UIFont.systemFont(ofSize: 16)
         button.layer.cornerRadius = 16

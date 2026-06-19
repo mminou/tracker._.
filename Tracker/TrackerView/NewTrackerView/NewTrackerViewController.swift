@@ -9,14 +9,14 @@ final class NewTrackerViewController: UIViewController {
     private var titleLabel: UILabel = {
         let label = UILabel()
         label.font = UIFont.systemFont(ofSize: 16)
-        label.text = "Новая привычка"
+        label.text = NSLocalizedString("new_habit", comment: "")
         label.textColor = UIColor(resource: .black)
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
     }()
     private var selectNameField: UITextField = {
         let field = UITextField()
-        field.placeholder = "Введите название трекера"
+        field.placeholder = NSLocalizedString("enter_tracker_name", comment: "")
         field.font = UIFont.systemFont(ofSize: 17)
         field.translatesAutoresizingMaskIntoConstraints = false
         return field
@@ -42,7 +42,7 @@ final class NewTrackerViewController: UIViewController {
     private var warningLabel: UILabel = {
         let label = UILabel()
         label.font = UIFont.systemFont(ofSize: 17)
-        label.text = "Ограничение 38 символов"
+        label.text = NSLocalizedString("38_char_limit", comment: "")
         label.textColor = UIColor(resource: .red)
         label.isHidden = true
         label.translatesAutoresizingMaskIntoConstraints = false
@@ -53,7 +53,7 @@ final class NewTrackerViewController: UIViewController {
         let label = UILabel()
         label.font = UIFont.systemFont(ofSize: 19, weight: .bold)
         label.textColor = UIColor(resource: .black)
-        label.text = "Emoji"
+        label.text = NSLocalizedString("emoji", comment: "")
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
     }()
@@ -73,7 +73,7 @@ final class NewTrackerViewController: UIViewController {
         let label = UILabel()
         label.font = UIFont.systemFont(ofSize: 19, weight: .bold)
         label.textColor = UIColor(resource: .black)
-        label.text = "Цвет"
+        label.text = NSLocalizedString("color", comment: "")
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
     }()
@@ -103,7 +103,7 @@ final class NewTrackerViewController: UIViewController {
     
     private var createButton: UIButton = {
         let button = UIButton(type: .system)
-        button.setTitle("Создать", for: .normal)
+        button.setTitle(NSLocalizedString("create", comment: ""), for: .normal)
         button.setTitleColor(UIColor(resource: .white), for: .normal)
         button.titleLabel?.font = UIFont.systemFont(ofSize: 16)
         button.layer.cornerRadius = 16
@@ -117,7 +117,7 @@ final class NewTrackerViewController: UIViewController {
     private var regularNewTrackerTableViewConstraints: [NSLayoutConstraint] = []
     private var compactNewTrackerTableViewConstraints: [NSLayoutConstraint] = []
     
-    private let cellNames: [String] = ["Категория", "Расписание"]
+    private let cellNames: [String] = [NSLocalizedString("category", comment: ""), NSLocalizedString("schedule", comment: "")]
     
     
     weak var delegate: NewTrackerDelegate?
@@ -203,7 +203,7 @@ final class NewTrackerViewController: UIViewController {
     
     private func setupCancelButton() {
         let button = UIButton(type: .system)
-        button.setTitle("Отменить", for: .normal)
+        button.setTitle(NSLocalizedString("cancel", comment: ""), for: .normal)
         button.setTitleColor(UIColor(resource: .red), for: .normal)
         button.titleLabel?.font = UIFont.systemFont(ofSize: 16)
         button.layer.cornerRadius = 16
@@ -385,17 +385,17 @@ extension NewTrackerViewController: UITableViewDataSource {
     
     private func correctFormSchedule(numbers: [Int]) -> String {
         let weekdayNames: [Int: String] = [
-            1: "Пн",
-            2: "Вт",
-            3: "Ср",
-            4: "Чт",
-            5: "Пт",
-            6: "Сб",
-            7: "Вс"
+            1: NSLocalizedString("mon", comment: ""),
+            2: NSLocalizedString("tue", comment: ""),
+            3: NSLocalizedString("wed", comment: ""),
+            4: NSLocalizedString("thu", comment: ""),
+            5: NSLocalizedString("fri", comment: ""),
+            6: NSLocalizedString("sat", comment: ""),
+            7: NSLocalizedString("sun", comment: "")
         
         ]
         guard numbers.count != 7 else {
-            return "Каждый день"
+            return NSLocalizedString("every_day", comment: "")
         }
         let mapped = numbers.compactMap { weekdayNames[$0] }
         return mapped.joined(separator: ", ")

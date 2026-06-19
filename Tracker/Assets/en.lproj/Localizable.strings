@@ -1,0 +1,46 @@
+
+"trackers" = "Trackers";
+"statistics" = "Statistics";
+"this_is_elon_musk" = "That's some technology!";
+"only_what_you_want" = "Track only what you want";
+"water_and_yoga" = "Even if it's not liters of water and yoga";
+"category" = "Category";
+"add_category" = "Add category";
+"habits_and_events" = "Habits and events can be combined by meaning";
+"edit" = "Edit";
+"delete" = "Delete";
+"category_needed" = "Are you sure this category is not needed?";
+"cancel" = "Cancel";
+"new_category" = "New category";
+"enter_category_name" = "Enter the category name";
+"done" = "Done";
+"editing_category" = "Editing a category";
+"schedule" = "Schedule";
+
+"monday" = "Monday";
+"tuesday" = "Tuesday";
+"wednesday" = "Wednesday";
+"thursday" = "Thursday";
+"friday" = "Friday";
+"saturday" = "Saturday";
+"sunday" = "Sunday";
+
+"new_habit" = "New habit";
+"enter_tracker_name" = "Enter the tracker name";
+"38_char_limit" = "38 character limit";
+"emoji" = "Emoji";
+"color" = "Color";
+"create" = "Create";
+
+"mon" = "Mon";
+"tue" = "Tue";
+"wed" = "Wed";
+"thu" = "Thu";
+"fri" = "Fri";
+"sat" = "Sat";
+"sun" = "Sun";
+
+"every_day" = "Every day";
+"search" = "Search";
+"what_ll_we_do" = "What will we monitor?";
+

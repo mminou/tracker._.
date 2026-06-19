@@ -52,22 +52,6 @@ final class TrackerViewModel {
         return firstComponents.year == secondComponents.year && firstComponents.month == secondComponents.month && firstComponents.day == secondComponents.day
     }
     
-    func correctDayForm(daysCount: Int) -> String {
-        let remainder10 = daysCount % 10
-        let remainder100 = daysCount % 100
-        if remainder100 >= 11 && remainder100 <= 14 {
-            return "\(daysCount) дней"
-        }
-        switch remainder10 {
-        case 1:
-            return "\(daysCount) день"
-        case 2,3,4:
-            return "\(daysCount) дня"
-        default:
-            return "\(daysCount) дней"
-        }
-    }
-    
     func numberOfSections() -> Int {
         currentCategories.count
     }

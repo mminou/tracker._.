@@ -4,7 +4,7 @@ class TrackerViewController: UIViewController {
     
     private var titleLabel: UILabel = {
         let label = UILabel()
-        label.text = "Трекеры"
+        label.text = NSLocalizedString("trackers", comment: "")
         label.textColor = UIColor(resource: .black)
         label.font = UIFont.systemFont(ofSize: 34, weight: .bold)
         label.translatesAutoresizingMaskIntoConstraints = false
@@ -13,7 +13,7 @@ class TrackerViewController: UIViewController {
     private var searchBar: UISearchBar = {
         let searchBar = UISearchBar()
         searchBar.backgroundImage = UIImage()
-        searchBar.placeholder = "Поиск"
+        searchBar.placeholder = NSLocalizedString("search", comment: "")
         searchBar.isUserInteractionEnabled = false
         searchBar.searchTextField.leftViewMode = .always
         searchBar.translatesAutoresizingMaskIntoConstraints = false
@@ -150,7 +150,7 @@ class TrackerViewController: UIViewController {
         let label = UILabel()
         image.image = UIImage(resource: .emptyListIcon)
         
-        label.text = "Что будем отслеживать?"
+        label.text = NSLocalizedString("what_ll_we_do", comment: "")
         label.font = UIFont.systemFont(ofSize: 12, weight: .medium)
         label.textColor = UIColor(resource: .black)
         
@@ -227,7 +227,7 @@ extension TrackerViewController : UICollectionViewDataSource {
         
         let countDays = viewModel.currentCompletedTrackers(currentTrackerId: currentTracker.id).count
         cell.countDays = countDays
-        cell.countLabel.text = viewModel.correctDayForm(daysCount: countDays)
+        cell.countLabel.text = String.localizedStringWithFormat(NSLocalizedString("correct_day_form", comment: ""), countDays)
         
         cell.countButton.isEnabled = !( Calendar.current.compare(currentDate, to: Date(), toGranularity: .day) == .orderedDescending )
         
