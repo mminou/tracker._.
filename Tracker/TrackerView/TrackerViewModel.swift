@@ -3,9 +3,15 @@ import Foundation
 typealias Binding<T> = (T) -> Void
 
 final class TrackerViewModel {
-    var currentCategories: [TrackerCategory] = [] {
+    private var currentCategories: [TrackerCategory] = [] {
         didSet {
             onCategoryChanged?(())
+        }
+    }
+    private var visibleCategories: [TrackerCategory] = [] {
+        didSet {
+            onCategoryChanged?(())
+            categoryDidUpdate?(())
         }
     }
     var shouldShowCollection: Bool {
@@ -22,11 +28,11 @@ final class TrackerViewModel {
     }
     
     func numberOfItemsInSection(section: Int) -> Int {
-        currentCategories[section].trackers.count
+        visibleCategories[section].trackers.count
     }
     
     func currentTracker(indexPathSection: Int, indexPathRow: Int) -> Tracker {
-        currentCategories[indexPathSection].trackers[indexPathRow]
+        visibleCategories[indexPathSection].trackers[indexPathRow]
     }
     
     func isDoneCell(currentTrackerId: UUID, currentDate: Date) -> Bool {
@@ -53,11 +59,11 @@ final class TrackerViewModel {
     }
     
     func numberOfSections() -> Int {
-        currentCategories.count
+        visibleCategories.count
     }
     
     func headerTitle(indexPathSection: Int) -> String {
-        currentCategories[indexPathSection].title
+        visibleCategories[indexPathSection].title
     }
     
     func cellButtonPressed(id: UUID, isDone: Bool, currentDate: Date) {
@@ -82,6 +88,21 @@ final class TrackerViewModel {
             }
             return filteredTrackers.isEmpty ? nil : TrackerCategory(title: categories.title, trackers: filteredTrackers)
         })
+        visibleCategories = currentCategories
+    }
+    
+    func searchBarTestDidChange(text: String) {
+        if text != "" {
+            visibleCategories = currentCategories.compactMap { category in
+                let filtered = category.trackers.filter {
+                    $0.name.localizedCaseInsensitiveContains(text)
+                }
+                if filtered.isEmpty { return nil }
+                return TrackerCategory(title: category.title, trackers: filtered)
+            }
+        } else {
+            visibleCategories = currentCategories
+        }
     }
 }
 

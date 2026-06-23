@@ -14,7 +14,6 @@ class TrackerViewController: UIViewController {
         let searchBar = UISearchBar()
         searchBar.backgroundImage = UIImage()
         searchBar.placeholder = NSLocalizedString("search", comment: "")
-        searchBar.isUserInteractionEnabled = false
         searchBar.searchTextField.leftViewMode = .always
         searchBar.translatesAutoresizingMaskIntoConstraints = false
         return searchBar
@@ -138,6 +137,7 @@ class TrackerViewController: UIViewController {
     
     private func setupSearchBar() {
         view.addSubview(searchBar)
+        searchBar.delegate = self
         NSLayoutConstraint.activate([
             searchBar.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
             searchBar.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
@@ -276,5 +276,11 @@ extension TrackerViewController: NewTrackerDelegate {
             self.viewModel?.currentDateTrackers(date: self.currentDate)
             self.collection.reloadData()
         }
+    }
+}
+
+extension TrackerViewController: UISearchBarDelegate {
+    func searchBar(_ searchBar: UISearchBar, textDidChange searchText: String) {
+        viewModel?.searchBarTestDidChange(text: searchText)
     }
 }
