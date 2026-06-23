@@ -22,6 +22,7 @@ final class TrackerViewModel {
     
     private let trackerCategoryStore = TrackerCategoryStore()
     private let trackerRecordStore = TrackerRecordStore()
+    private let trackerStore = TrackerStore()
     
     func setDelegate() {
         trackerCategoryStore.delegate = self
@@ -33,6 +34,10 @@ final class TrackerViewModel {
     
     func currentTracker(indexPathSection: Int, indexPathRow: Int) -> Tracker {
         visibleCategories[indexPathSection].trackers[indexPathRow]
+    }
+    
+    func currentCategory(indexPathSection: Int) -> String {
+        visibleCategories[indexPathSection].title
     }
     
     func isDoneCell(currentTrackerId: UUID, currentDate: Date) -> Bool {
@@ -102,6 +107,14 @@ final class TrackerViewModel {
             }
         } else {
             visibleCategories = currentCategories
+        }
+    }
+    
+    func deleteTracker(id: UUID) {
+        do {
+            try trackerStore.deleteTracker(id: id)
+        } catch {
+            print(error.localizedDescription)
         }
     }
 }

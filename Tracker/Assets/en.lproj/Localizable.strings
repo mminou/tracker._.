@@ -44,3 +44,6 @@
 "search" = "Search";
 "what_ll_we_do" = "What will we monitor?";
 
+"habit_editing" = "Editing a habit";
+"save" = "Save";
+"you_sure_delete" = "Are you sure you want to delete the tracker?";

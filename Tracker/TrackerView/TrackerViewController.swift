@@ -75,11 +75,21 @@ class TrackerViewController: UIViewController {
         guard let viewModel = viewModel else { return }
         
         viewModel.onCategoryChanged = { [weak self] _ in
-            self?.collection.isHidden = viewModel.shouldShowCollection
+            guard let self else { return }
+            UIView.transition(with: self.collection,
+                              duration: 0.3,
+                              options: .transitionCrossDissolve) {
+                self.collection.isHidden = viewModel.shouldShowCollection
+            }
         }
         
         viewModel.categoryDidUpdate = { [weak self] _ in
-            self?.collection.reloadData()
+            guard let self else { return }
+            UIView.transition(with: self.collection,
+                              duration: 0.3,
+                              options: .transitionCrossDissolve) {
+                self.collection.reloadData()
+            }
         }
     }
     
@@ -183,6 +193,18 @@ class TrackerViewController: UIViewController {
             collection.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: 0)
         ])
     }
+    
+    private func setupDeleteAlert(trackerId: UUID) {
+        let alert = UIAlertController(title: NSLocalizedString("you_sure_delete", comment: ""), message: nil, preferredStyle: .alert)
+        let delete = UIAlertAction(title: NSLocalizedString("delete", comment: ""), style: .destructive) { _ in
+            guard let viewModel = self.viewModel else { return }
+            viewModel.deleteTracker(id: trackerId)
+        }
+        let cancel = UIAlertAction(title: NSLocalizedString("cancel", comment: ""), style: .cancel)
+        alert.addAction(delete)
+        alert.addAction(cancel)
+        present(alert, animated: true)
+    }
 }
 
 extension TrackerViewController: UICollectionViewDelegateFlowLayout {
@@ -191,6 +213,31 @@ extension TrackerViewController: UICollectionViewDelegateFlowLayout {
         let spacing: CGFloat = 9 // == layout.minimumInteritemSpacing
         let width = (collectionView.bounds.width - padding * 2 - spacing) / 2
         return CGSize(width: width, height: 148)
+    }
+    
+    func collectionView(_ collectionView: UICollectionView, contextMenuConfigurationForItemsAt indexPaths: [IndexPath], point: CGPoint) -> UIContextMenuConfiguration? {
+        guard let viewModel = self.viewModel else { return nil }
+        return UIContextMenuConfiguration() { _ in
+            let currentTracker = viewModel.currentTracker(indexPathSection: indexPaths[0].section, indexPathRow: indexPaths[0].row)
+            let edit = UIAction(title: NSLocalizedString("edit", comment: "")) { _ in
+                
+                let currentCategory = viewModel.currentCategory(indexPathSection: indexPaths[0].section)
+                guard let cell = collectionView.cellForItem(at: indexPaths[0]) as? TrackerCollectionViewCell else { return }
+                let days = cell.countLabel.text
+                
+                let vc = EditTrackerViewController()
+                vc.delegate = self
+                vc.currentTracker = currentTracker
+                vc.currentCategory = currentCategory
+                vc.currentDaysCount = days
+                
+                self.present(vc, animated: true)
+            }
+            let delete = UIAction(title: NSLocalizedString("delete", comment: ""), attributes: .destructive) { _ in
+                self.setupDeleteAlert(trackerId: currentTracker.id)
+            }
+            return UIMenu(title: "", children: [edit, delete])
+        }
     }
 }
 
@@ -282,5 +329,14 @@ extension TrackerViewController: NewTrackerDelegate {
 extension TrackerViewController: UISearchBarDelegate {
     func searchBar(_ searchBar: UISearchBar, textDidChange searchText: String) {
         viewModel?.searchBarTestDidChange(text: searchText)
+    }
+}
+
+extension TrackerViewController: EditTrackerDelegate {
+    func didTrackerEdit() {
+        UIView.transition(with: collection, duration: 0.3, options: .transitionCrossDissolve) {
+            self.viewModel?.currentDateTrackers(date: self.currentDate)
+            self.collection.reloadData()
+        }
     }
 }

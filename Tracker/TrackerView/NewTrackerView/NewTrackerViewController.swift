@@ -119,7 +119,6 @@ final class NewTrackerViewController: UIViewController {
     
     private let cellNames: [String] = [NSLocalizedString("category", comment: ""), NSLocalizedString("schedule", comment: "")]
     
-    
     weak var delegate: NewTrackerDelegate?
     
     override func viewDidLoad() {
