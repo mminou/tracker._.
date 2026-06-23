@@ -9,7 +9,25 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         guard let windowScene = (scene as? UIWindowScene) else { return }
         window = UIWindow(windowScene: windowScene)
         
+        if HasSeenOnboarding.has {
+            showMainScreen()
+        } else {
+            let onboardingController = OnboardingViewController(transitionStyle: .scroll, navigationOrientation: .horizontal, options: nil)
+            onboardingController.finished = { [weak self] in
+                self?.showMainScreen()
+            }
+            window?.rootViewController = onboardingController
+        }
+        
+        window?.makeKeyAndVisible()
+        
+    }
+    
+    func showMainScreen() {
+        
         let trackerViewController = TrackerViewController()
+        let viewModel = TrackerViewModel()
+        trackerViewController.initialize(viewModel: viewModel)
         let navController = UINavigationController(rootViewController: trackerViewController)
         navController.tabBarItem = UITabBarItem(title: "Трекеры", image: .trackerIcon, tag: 0)
         
@@ -18,9 +36,16 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         
         let tabBarController = UITabBarController()
         tabBarController.viewControllers = [navController, statisticsViewController]
-        window?.rootViewController = tabBarController
-        window?.makeKeyAndVisible()
         
+        guard let window else { return }
+        
+        UIView.transition(
+            with: window,
+            duration: 0.3,
+            options: .transitionCrossDissolve
+        ) {
+            self.window?.rootViewController = tabBarController
+        }
     }
 }
 

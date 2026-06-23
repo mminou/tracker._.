@@ -124,7 +124,6 @@ final class NewTrackerViewController: UIViewController {
     
     override func viewDidLoad() {
         super.viewDidLoad()
-        NewTrackerStorage.currentCategory = "Домашний уют" // MARK: - тестово, пока не добавил реализацию
         setupScrollView()
         setupContentView()
         setupTitleLabel()
@@ -415,6 +414,11 @@ extension NewTrackerViewController: UITableViewDelegate {
             scheduleViewController.delegate = self
             present(scheduleViewController, animated: true)
         }
+        if indexPath.row == 0 {
+            let categoryViewController = CategoryViewController()
+            categoryViewController.delegate = self
+            present(categoryViewController, animated: true)
+        }
     }
 }
 
@@ -490,6 +494,12 @@ extension NewTrackerViewController: UICollectionViewDataSource {
             cell.borderedView.layer.borderColor = MockData.colorCellNames[indexPath.row].withAlphaComponent(0.3).cgColor
             return cell
         }
+    }
+}
+
+extension NewTrackerViewController: CategoryDelegate {
+    func didUpdateCategory() {
+        newTrackerTableView.reloadData()
     }
 }
 
