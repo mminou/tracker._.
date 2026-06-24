@@ -47,3 +47,11 @@
 "habit_editing" = "Editing a habit";
 "save" = "Save";
 "you_sure_delete" = "Are you sure you want to delete the tracker?";
+"filters" = "Filters";
+
+"all_trackers" = "All trackers";
+"today_trackers" = "Today trackers";
+"completed" = "Completed";
+"uncompleted" = "Uncompleted";
+
+"nothing_found" = "Nothing found";

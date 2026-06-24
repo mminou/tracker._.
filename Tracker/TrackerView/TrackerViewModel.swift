@@ -15,7 +15,10 @@ final class TrackerViewModel {
         }
     }
     var shouldShowCollection: Bool {
-        currentCategories.isEmpty
+        visibleCategories.isEmpty
+    }
+    var shouldShowFiltersButton: Bool {
+        currentCategories.isEmpty && currentFilter == .all
     }
     var onCategoryChanged: Binding<Void>?
     var categoryDidUpdate: Binding<Void>?
@@ -23,6 +26,8 @@ final class TrackerViewModel {
     private let trackerCategoryStore = TrackerCategoryStore()
     private let trackerRecordStore = TrackerRecordStore()
     private let trackerStore = TrackerStore()
+    
+    var currentFilter: Filters = .all
     
     func setDelegate() {
         trackerCategoryStore.delegate = self
@@ -115,6 +120,26 @@ final class TrackerViewModel {
             try trackerStore.deleteTracker(id: id)
         } catch {
             print(error.localizedDescription)
+        }
+    }
+    
+    func showCompletedTrackers(currentDate: Date) {
+        visibleCategories = currentCategories.compactMap { category in
+            let filtered = category.trackers.filter {
+                isDoneCell(currentTrackerId: $0.id, currentDate: currentDate)
+            }
+            if filtered.isEmpty { return nil }
+            return TrackerCategory(title: category.title, trackers: filtered)
+        }
+    }
+    
+    func showUnfinishedTrackers(currentDate: Date) {
+        visibleCategories = currentCategories.compactMap { category in
+            let filtered = category.trackers.filter {
+                !isDoneCell(currentTrackerId: $0.id, currentDate: currentDate)
+            }
+            if filtered.isEmpty { return nil }
+            return TrackerCategory(title: category.title, trackers: filtered)
         }
     }
 }

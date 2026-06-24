@@ -43,6 +43,24 @@ class TrackerViewController: UIViewController {
         collection.translatesAutoresizingMaskIntoConstraints = false
         return collection
     }()
+    private var filterButtonView: UIView = {
+        let view = UIView()
+        view.backgroundColor = UIColor(resource: .blue)
+        view.layer.cornerRadius = 16
+        view.layer.masksToBounds = true
+        view.translatesAutoresizingMaskIntoConstraints = false
+        return view
+    }()
+    private var filterButton: UIButton = {
+        let button = UIButton(type: .system)
+        button.setTitle(NSLocalizedString("filters", comment: ""), for: .normal)
+        button.titleLabel?.font = UIFont.systemFont(ofSize: 17)
+        button.tintColor = UIColor(resource: .white)
+        button.translatesAutoresizingMaskIntoConstraints = false
+        return button
+    }()
+    private var placeholderImage: UIImageView = UIImageView()
+    private var placeholderLabel: UILabel = UILabel()
     
     private var viewModel: TrackerViewModel?
     
@@ -59,12 +77,17 @@ class TrackerViewController: UIViewController {
         setupSearchBar()
         setupEmptyListGroup()
         setupCollection()
+        setupFilterButton()
         
         viewModel?.setDelegate()
         viewModel?.currentDateTrackers(date: currentDate)
         
         collection.reloadData()
+        
+        setupDismissKeyboard()
     }
+    
+    
     
     func initialize(viewModel: TrackerViewModel) {
         self.viewModel = viewModel
@@ -74,12 +97,16 @@ class TrackerViewController: UIViewController {
     private func bind() {
         guard let viewModel = viewModel else { return }
         
+        
+        
         viewModel.onCategoryChanged = { [weak self] _ in
             guard let self else { return }
             UIView.transition(with: self.collection,
                               duration: 0.3,
                               options: .transitionCrossDissolve) {
+                self.whichPlaceholderShouldShow()
                 self.collection.isHidden = viewModel.shouldShowCollection
+                self.filterButtonView.isHidden = viewModel.shouldShowFiltersButton
             }
         }
         
@@ -91,6 +118,19 @@ class TrackerViewController: UIViewController {
                 self.collection.reloadData()
             }
         }
+    }
+    
+    private func setupDismissKeyboard() {
+        let tap = UITapGestureRecognizer(
+            target: self,
+            action: #selector(dismissKeyboard)
+        )
+        view.addGestureRecognizer(tap)
+    }
+    
+    @objc
+    private func dismissKeyboard() {
+        view.endEditing(true)
     }
     
     private func setupNavigationController() {
@@ -130,9 +170,10 @@ class TrackerViewController: UIViewController {
     @objc
     private func datePickerChanged(picker: UIDatePicker) {
         currentDate = picker.date
-        
         UIView.transition(with: collection, duration: 0.3, options: .transitionCrossDissolve) {
             self.viewModel?.currentDateTrackers(date: self.currentDate)
+            self.whichPlaceholderShouldShow()
+            self.whichFilter(name: self.viewModel?.currentFilter ?? .all)
             self.collection.reloadData()
         }
     }
@@ -158,9 +199,9 @@ class TrackerViewController: UIViewController {
     private func setupEmptyListGroup() {
         let image = UIImageView()
         let label = UILabel()
-        image.image = UIImage(resource: .emptyListIcon)
+        //image.image = UIImage(resource: .emptyListIcon)
         
-        label.text = NSLocalizedString("what_ll_we_do", comment: "")
+        //label.text = NSLocalizedString("what_ll_we_do", comment: "")
         label.font = UIFont.systemFont(ofSize: 12, weight: .medium)
         label.textColor = UIColor(resource: .black)
         
@@ -170,12 +211,38 @@ class TrackerViewController: UIViewController {
         view.addSubview(image)
         view.addSubview(label)
         
+        placeholderImage = image
+        placeholderLabel = label
+        
+        whichPlaceholderShouldShow()
+        
         NSLayoutConstraint.activate([
             image.topAnchor.constraint(equalTo: searchBar.bottomAnchor, constant: 220),
             image.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             label.topAnchor.constraint(equalTo: image.bottomAnchor, constant: 8),
             label.centerXAnchor.constraint(equalTo: view.centerXAnchor)
         ])
+    }
+    
+    private func whichPlaceholderShouldShow() {
+        guard let viewModel = viewModel else { return }
+        let image = UIImage(resource: .emptyListIcon)
+        let text = NSLocalizedString("what_ll_we_do", comment: "")
+        
+        switch viewModel.currentFilter {
+        case .all:
+            placeholderImage.image = image
+            placeholderLabel.text = text
+        case .today:
+            placeholderImage.image = image
+            placeholderLabel.text = text
+        case .completed:
+            placeholderImage.image = UIImage(resource: .emptySearchResult)
+            placeholderLabel.text = NSLocalizedString("nothing_found", comment: "")
+        case .uncompleted:
+            placeholderImage.image = UIImage(resource: .emptySearchResult)
+            placeholderLabel.text = NSLocalizedString("nothing_found", comment: "")
+        }
     }
     
     private func setupCollection() {
@@ -204,6 +271,29 @@ class TrackerViewController: UIViewController {
         alert.addAction(delete)
         alert.addAction(cancel)
         present(alert, animated: true)
+    }
+    
+    private func setupFilterButton() {
+        filterButton.addTarget(self, action: #selector(filterButtonAction), for: .touchUpInside)
+        filterButtonView.addSubview(filterButton)
+        view.addSubview(filterButtonView)
+        NSLayoutConstraint.activate([
+            filterButton.centerXAnchor.constraint(equalTo: filterButtonView.centerXAnchor),
+            filterButton.centerYAnchor.constraint(equalTo: filterButtonView.centerYAnchor),
+            
+            filterButtonView.heightAnchor.constraint(equalToConstant: 50),
+            filterButtonView.widthAnchor.constraint(equalToConstant: 114),
+            filterButton.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            filterButton.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -16)
+        ])
+    }
+    
+    @objc
+    private func filterButtonAction() {
+        let vc = FiltersViewController()
+        vc.currentFilter = viewModel?.currentFilter ?? .all
+        vc.delegate = self
+        present(vc, animated: true)
     }
 }
 
@@ -329,6 +419,7 @@ extension TrackerViewController: NewTrackerDelegate {
 extension TrackerViewController: UISearchBarDelegate {
     func searchBar(_ searchBar: UISearchBar, textDidChange searchText: String) {
         viewModel?.searchBarTestDidChange(text: searchText)
+        whichPlaceholderShouldShow()
     }
 }
 
@@ -337,6 +428,30 @@ extension TrackerViewController: EditTrackerDelegate {
         UIView.transition(with: collection, duration: 0.3, options: .transitionCrossDissolve) {
             self.viewModel?.currentDateTrackers(date: self.currentDate)
             self.collection.reloadData()
+        }
+    }
+}
+
+extension TrackerViewController: FiltersDelegate {
+    func didFilterSet(name: Filters) {
+        whichFilter(name: name)
+    }
+    
+    private func whichFilter(name: Filters) {
+        switch name {
+        case .all:
+            viewModel?.currentDateTrackers(date: currentDate)
+            viewModel?.currentFilter = .all
+        case .today:
+            datePicker.date = Date()
+            viewModel?.currentDateTrackers(date: Date())
+            viewModel?.currentFilter = .all
+        case .completed:
+            viewModel?.showCompletedTrackers(currentDate: currentDate)
+            viewModel?.currentFilter = name
+        case .uncompleted:
+            viewModel?.showUnfinishedTrackers(currentDate: currentDate)
+            viewModel?.currentFilter = name
         }
     }
 }
