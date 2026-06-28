@@ -18,14 +18,14 @@ final class OnboardingViewController: UIPageViewController {
         let view = UIView()
         view.layer.cornerRadius = 16
         view.layer.masksToBounds = true
-        view.backgroundColor = UIColor(named: "Black")
+        view.backgroundColor = UIColor(named: "Black")?.resolvedColor(with: UITraitCollection(userInterfaceStyle: .light))
         view.translatesAutoresizingMaskIntoConstraints = false
         return view
     }()
     
     private var continueButton: UIButton = {
         let button = UIButton(type: .system)
-        button.setTitleColor(UIColor(named: "White"), for: .normal)
+        button.setTitleColor(UIColor(named: "White")?.resolvedColor(with: UITraitCollection(userInterfaceStyle: .light)), for: .normal)
         button.setTitle(NSLocalizedString("this_is_elon_musk", comment: ""), for: .normal)
         button.titleLabel?.font = UIFont.systemFont(ofSize: 16)
         button.translatesAutoresizingMaskIntoConstraints = false
@@ -38,7 +38,7 @@ final class OnboardingViewController: UIPageViewController {
         label.font = UIFont.boldSystemFont(ofSize: 32)
         label.numberOfLines = 2
         label.textAlignment = .center
-        label.textColor = UIColor(named: "Black")
+        label.textColor = UIColor(named: "Black")?.resolvedColor(with: UITraitCollection(userInterfaceStyle: .light))
         label.text = NSLocalizedString("only_what_you_want", comment: "")
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
@@ -55,7 +55,7 @@ final class OnboardingViewController: UIPageViewController {
         label.font = UIFont.boldSystemFont(ofSize: 32)
         label.numberOfLines = 2
         label.textAlignment = .center
-        label.textColor = UIColor(named: "Black")
+        label.textColor = UIColor(named: "Black")?.resolvedColor(with: UITraitCollection(userInterfaceStyle: .light))
         label.text = NSLocalizedString("water_and_yoga", comment: "")
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
