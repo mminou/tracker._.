@@ -150,3 +150,35 @@ extension TrackerViewModel: TrackerCategoryStoreDelegate {
         categoryDidUpdate?(())
     }
 }
+
+// MARK: - Analytics
+
+extension TrackerViewModel {
+    func doOpenReport() {
+        Analytics.doReportEvent(event: "open", screen: "Main", item: "")
+    }
+    
+    func doCloseReport() {
+        Analytics.doReportEvent(event: "close", screen: "Main", item: "")
+    }
+    
+    func doAddTrackerButtonTappedReport() {
+        Analytics.doReportEvent(event: "click", screen: "Main", item: "add_track")
+    }
+    
+    func doTrackerDoneTappedReport() {
+        Analytics.doReportEvent(event: "click", screen: "Main", item: "track")
+    }
+    
+    func doFiltersButtonTappedReport() {
+        Analytics.doReportEvent(event: "click", screen: "Main", item: "filter")
+    }
+    
+    func doEditContextMenuButtonTappedReport() {
+        Analytics.doReportEvent(event: "click", screen: "Main", item: "edit")
+    }
+    
+    func doDeleteContextMenuButtonTappedReport() {
+        Analytics.doReportEvent(event: "click", screen: "Main", item: "delete")
+    }
+}

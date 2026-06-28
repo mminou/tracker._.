@@ -70,6 +70,8 @@ class TrackerViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         
+        viewModel?.doOpenReport()
+        
         view.backgroundColor = UIColor(resource: .white)
         
         setupNavigationController()
@@ -87,7 +89,11 @@ class TrackerViewController: UIViewController {
         setupDismissKeyboard()
     }
     
-    
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        
+        viewModel?.doCloseReport()
+    }
     
     func initialize(viewModel: TrackerViewModel) {
         self.viewModel = viewModel
@@ -161,6 +167,7 @@ class TrackerViewController: UIViewController {
         let newTrackerViewController = NewTrackerViewController()
         newTrackerViewController.delegate = self
         present(newTrackerViewController, animated: true)
+        viewModel?.doAddTrackerButtonTappedReport()
     }
     
     private func setupDatePicker() {
@@ -294,6 +301,7 @@ class TrackerViewController: UIViewController {
         vc.currentFilter = viewModel?.currentFilter ?? .all
         vc.delegate = self
         present(vc, animated: true)
+        viewModel?.doFiltersButtonTappedReport()
     }
 }
 
@@ -322,9 +330,11 @@ extension TrackerViewController: UICollectionViewDelegateFlowLayout {
                 vc.currentDaysCount = days
                 
                 self.present(vc, animated: true)
+                viewModel.doEditContextMenuButtonTappedReport()
             }
             let delete = UIAction(title: NSLocalizedString("delete", comment: ""), attributes: .destructive) { _ in
                 self.setupDeleteAlert(trackerId: currentTracker.id)
+                viewModel.doDeleteContextMenuButtonTappedReport()
             }
             return UIMenu(title: "", children: [edit, delete])
         }
@@ -404,6 +414,7 @@ extension TrackerViewController: TrackerCollectionViewCellDelegate {
     func buttonPressed(id: UUID, isDone: Bool, index: IndexPath ) {
         viewModel?.cellButtonPressed(id: id, isDone: isDone, currentDate: currentDate)
         collection.reloadItems(at: [index])
+        viewModel?.doTrackerDoneTappedReport()
     }
 }
 
