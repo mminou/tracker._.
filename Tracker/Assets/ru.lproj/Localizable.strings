@@ -55,3 +55,11 @@
 "uncompleted" = "Не завершенные";
 
 "nothing_found" = "Ничего не найдено";
+
+"nothing_analyze" = "Анализировать пока нечего";
+
+"best_period" = "Лучший период";
+"ideal_days" = "Идеальные дни";
+"completed_trackers" = "Трекеров завершено";
+"avg_value" = "Среднее значение";
+

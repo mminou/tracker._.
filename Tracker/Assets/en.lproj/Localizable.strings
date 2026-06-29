@@ -55,3 +55,10 @@
 "uncompleted" = "Uncompleted";
 
 "nothing_found" = "Nothing found";
+
+"nothing_analyze" = "There nothing to analyze";
+
+"best_period" = "The best period";
+"ideal_days" = "Ideal days";
+"trackers_completed" = "Trackers completed";
+"avg_value" = "Average value";
