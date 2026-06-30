@@ -206,9 +206,7 @@ class TrackerViewController: UIViewController {
     private func setupEmptyListGroup() {
         let image = UIImageView()
         let label = UILabel()
-        //image.image = UIImage(resource: .emptyListIcon)
         
-        //label.text = NSLocalizedString("what_ll_we_do", comment: "")
         label.font = UIFont.systemFont(ofSize: 12, weight: .medium)
         label.textColor = UIColor(resource: .black)
         

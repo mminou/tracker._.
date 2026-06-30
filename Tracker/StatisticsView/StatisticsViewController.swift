@@ -162,7 +162,6 @@ final class StatisticsViewController: UIViewController {
         mainContainer.addSubview(bestPeriodViewGradient)
         
         bestPeriodView.setText(text: NSLocalizedString("best_period", comment: ""))
-        //bestPeriodView.setNumber(text: "0")
         
         NSLayoutConstraint.activate([
             bestPeriodViewGradient.heightAnchor.constraint(equalToConstant: 90),
@@ -184,7 +183,6 @@ final class StatisticsViewController: UIViewController {
         mainContainer.addSubview(idealDaysViewGradient)
         
         idealDaysView.setText(text: NSLocalizedString("ideal_days", comment: ""))
-        //idealDaysView.setNumber(text: "0")
         
         NSLayoutConstraint.activate([
             idealDaysViewGradient.heightAnchor.constraint(equalToConstant: 90),
@@ -206,7 +204,6 @@ final class StatisticsViewController: UIViewController {
         mainContainer.addSubview(trackersCompletedViewGradient)
         
         trackersCompletedView.setText(text: NSLocalizedString("trackers_completed", comment: ""))
-        //trackersCompletedView.setNumber(text: "0")
         
         NSLayoutConstraint.activate([
             trackersCompletedViewGradient.heightAnchor.constraint(equalToConstant: 90),
