@@ -94,8 +94,6 @@ final class StatisticsViewController: UIViewController {
         setupIdealDays()
         setupTrackersCompleted()
         setupAvgValue()
-        
-        emptyContainer.isHidden = true
     }
     
     override func viewWillAppear(_ animated: Bool) {
@@ -246,10 +244,16 @@ extension StatisticsViewController {
     private func updateAll() {
         viewModel = StatisticsViewModel()
         viewModel.setup()
+        shouldHideStatistics()
         updateBestPeriod()
         updatePerfectDays()
         updateTrackersCompleted()
         updateAvgValue()
+    }
+    
+    private func shouldHideStatistics() {
+        emptyContainer.isHidden = !viewModel.shouldHide
+        mainContainer.isHidden = viewModel.shouldHide
     }
     
     private func updateBestPeriod() {

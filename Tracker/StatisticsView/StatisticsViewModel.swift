@@ -11,6 +11,7 @@ final class StatisticsViewModel {
     var perfectDays = 0
     var trackersCompleted = 0
     var avgCount = 0
+    var shouldHide = false
     
     func setup() {
         allTrackers = categoriesToTrackers()
@@ -19,6 +20,15 @@ final class StatisticsViewModel {
         perfectDays = getPerfectDays()
         trackersCompleted = getTrackersCompleted()
         avgCount = getAvgValue()
+        
+        shouldHide = shouldHideStatistics()
+    }
+    
+    private func shouldHideStatistics() -> Bool {
+        if bestStike != 0 || perfectDays != 0 || trackersCompleted != 0 || avgCount != 0 {
+            return false
+        }
+        return true
     }
     
     private func bestPeriod() -> Int? {
