@@ -31,6 +31,16 @@ final class StatisticsViewModel {
         return true
     }
     
+    private func categoriesToTrackers() -> [Tracker] {
+        let categories = categoryStore.trackerCategories
+        let result = categories.flatMap { $0.trackers }
+        return result
+    }
+}
+
+// MARK: - BestPeriod
+
+extension StatisticsViewModel {
     private func bestPeriod() -> Int? {
         var bestOfTheBest = 0
         for tracker in allTrackers {
@@ -47,12 +57,6 @@ final class StatisticsViewModel {
             }
         }
         return bestOfTheBest
-    }
-    
-    private func categoriesToTrackers() -> [Tracker] {
-        let categories = categoryStore.trackerCategories
-        let result = categories.flatMap { $0.trackers }
-        return result
     }
     
     private func getCompletions(id: UUID) -> [Date] {
