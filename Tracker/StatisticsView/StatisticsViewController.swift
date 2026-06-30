@@ -83,6 +83,8 @@ final class StatisticsViewController: UIViewController {
         return view
     }()
     
+    private var viewModel = StatisticsViewModel()
+    
     override func viewDidLoad() {
         super.viewDidLoad()
         
@@ -94,6 +96,11 @@ final class StatisticsViewController: UIViewController {
         setupAvgValue()
         
         emptyContainer.isHidden = true
+    }
+    
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        updateAll()
     }
     
     private func setupStatisticsLabel() {
@@ -155,7 +162,7 @@ final class StatisticsViewController: UIViewController {
         mainContainer.addSubview(bestPeriodViewGradient)
         
         bestPeriodView.setText(text: NSLocalizedString("best_period", comment: ""))
-        bestPeriodView.setNumber(text: "0")
+        //bestPeriodView.setNumber(text: "0")
         
         NSLayoutConstraint.activate([
             bestPeriodViewGradient.heightAnchor.constraint(equalToConstant: 90),
@@ -177,7 +184,7 @@ final class StatisticsViewController: UIViewController {
         mainContainer.addSubview(idealDaysViewGradient)
         
         idealDaysView.setText(text: NSLocalizedString("ideal_days", comment: ""))
-        idealDaysView.setNumber(text: "0")
+        //idealDaysView.setNumber(text: "0")
         
         NSLayoutConstraint.activate([
             idealDaysViewGradient.heightAnchor.constraint(equalToConstant: 90),
@@ -199,7 +206,7 @@ final class StatisticsViewController: UIViewController {
         mainContainer.addSubview(trackersCompletedViewGradient)
         
         trackersCompletedView.setText(text: NSLocalizedString("trackers_completed", comment: ""))
-        trackersCompletedView.setNumber(text: "0")
+        //trackersCompletedView.setNumber(text: "0")
         
         NSLayoutConstraint.activate([
             trackersCompletedViewGradient.heightAnchor.constraint(equalToConstant: 90),
@@ -235,5 +242,32 @@ final class StatisticsViewController: UIViewController {
             avgValueView.trailingAnchor.constraint(equalTo: avgValueViewGradient.contentView.trailingAnchor),
             avgValueView.bottomAnchor.constraint(equalTo: avgValueViewGradient.contentView.bottomAnchor)
         ])
+    }
+}
+
+extension StatisticsViewController {
+    private func updateAll() {
+        viewModel = StatisticsViewModel()
+        viewModel.setup()
+        updateBestPeriod()
+        updatePerfectDays()
+        updateTrackersCompleted()
+        updateAvgValue()
+    }
+    
+    private func updateBestPeriod() {
+        bestPeriodView.setNumber(text: "\(viewModel.bestStike)")
+    }
+    
+    private func updatePerfectDays() {
+        idealDaysView.setNumber(text: "\(viewModel.perfectDays)")
+    }
+    
+    private func updateTrackersCompleted() {
+        trackersCompletedView.setNumber(text: "\(viewModel.trackersCompleted)")
+    }
+    
+    private func updateAvgValue() {
+        avgValueView.setNumber(text: "\(viewModel.avgCount)")
     }
 }
