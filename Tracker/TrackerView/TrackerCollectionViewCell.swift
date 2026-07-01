@@ -33,7 +33,7 @@ final class TrackerCollectionViewCell: UICollectionViewCell {
         let textLabel = UILabel()
         textLabel.translatesAutoresizingMaskIntoConstraints = false
         textLabel.font = UIFont.systemFont(ofSize: 12)
-        textLabel.textColor = UIColor(resource: .white)
+        textLabel.textColor = UIColor(resource: .white).resolvedColor(with: UITraitCollection(userInterfaceStyle: .light))
         return textLabel
     }()
     private var counterView: UIView = {

@@ -40,6 +40,10 @@ class TrackerViewController: UIViewController {
         layout.sectionInset = UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 0)
         let collection = UICollectionView(frame: .zero, collectionViewLayout: layout)
         collection.allowsMultipleSelection = false
+        collection.backgroundColor = UIColor(resource: .white)
+        collection.alwaysBounceVertical = true
+        collection.contentInset.bottom = 50
+        collection.scrollIndicatorInsets.bottom = 50
         collection.translatesAutoresizingMaskIntoConstraints = false
         return collection
     }()
