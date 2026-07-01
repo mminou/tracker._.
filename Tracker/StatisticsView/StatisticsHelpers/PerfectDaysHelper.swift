@@ -4,7 +4,7 @@ final class PerfectDaysHelper {
     
     private let currentCalendar: Calendar = {
         var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+        calendar.timeZone = TimeZone(secondsFromGMT: 0) ?? TimeZone.current
         return calendar
     }()
     

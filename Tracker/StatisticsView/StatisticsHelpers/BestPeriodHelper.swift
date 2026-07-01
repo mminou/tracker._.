@@ -5,13 +5,13 @@ final class BestPeriodHelper {
     
     private let currentCalendar: Calendar = {
         var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+        calendar.timeZone = TimeZone(secondsFromGMT: 0) ?? TimeZone.current
         return calendar
     }()
     
     func validTimeline(start: Date, finish: Date, schedule: [Int]) -> [Date] {
         var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+        calendar.timeZone = TimeZone(secondsFromGMT: 0) ?? TimeZone.current
         var result: [Date] = []
         var current = start
         
