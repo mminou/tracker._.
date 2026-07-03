@@ -1,0 +1,65 @@
+
+"trackers" = "Трекеры";
+"statistics" = "Статистика";
+"this_is_elon_musk" = "Вот это технологии!";
+"only_what_you_want" = "Отслеживайте только то, что хотите";
+"water_and_yoga" = "Даже если это не литры воды и йога";
+"category" = "Категория";
+"add_category" = "Добавить категорию";
+"habits_and_events" = "Привычки и события можно объединить по смыслу";
+"edit" = "Редактировать";
+"delete" = "Удалить";
+"category_needed" = "Эта категория точно не нужна?";
+"cancel" = "Отменить";
+"new_category" = "Новая категория";
+"enter_category_name" = "Введите название категории";
+"done" = "Готово";
+"editing_category" = "Редактирование категории";
+"schedule" = "Расписание";
+
+"monday" = "Понедельник";
+"tuesday" = "Вторник";
+"wednesday" = "Среда";
+"thursday" = "Четверг";
+"friday" = "Пятница";
+"saturday" = "Суббота";
+"sunday" = "Воскресенье";
+
+"new_habit" = "Новая привычка";
+"enter_tracker_name" = "Введите название трекера";
+"38_char_limit" = "Ограничение 38 символов";
+"emoji" = "Emoji";
+"color" = "Цвет";
+"create" = "Создать";
+
+"mon" = "Пн";
+"tue" = "Вт";
+"wed" = "Ср";
+"thu" = "Чт";
+"fri" = "Пт";
+"sat" = "Сб";
+"sun" = "Вс";
+
+"every_day" = "Каждый день";
+"search" = "Поиск";
+"what_ll_we_do" = "Что будем отслеживать?";
+
+"habit_editing" = "Редактирование привычки";
+"save" = "Сохранить";
+"you_sure_delete" = "Уверены что хотите удалить трекер?";
+"filters" = "Фильтры";
+
+"all_trackers" = "Все трекеры";
+"today_trackers" = "Трекеры на сегодня";
+"completed" = "Завершенные";
+"uncompleted" = "Не завершенные";
+
+"nothing_found" = "Ничего не найдено";
+
+"nothing_analyze" = "Анализировать пока нечего";
+
+"best_period" = "Лучший период";
+"ideal_days" = "Идеальные дни";
+"completed_trackers" = "Трекеров завершено";
+"avg_value" = "Среднее значение";
+

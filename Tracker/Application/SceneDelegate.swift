@@ -6,9 +6,10 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
         
+        Analytics.configurate()
+        
         guard let windowScene = (scene as? UIWindowScene) else { return }
         window = UIWindow(windowScene: windowScene)
-        
         if HasSeenOnboarding.has {
             showMainScreen()
         } else {
@@ -29,10 +30,10 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         let viewModel = TrackerViewModel()
         trackerViewController.initialize(viewModel: viewModel)
         let navController = UINavigationController(rootViewController: trackerViewController)
-        navController.tabBarItem = UITabBarItem(title: "Трекеры", image: .trackerIcon, tag: 0)
+        navController.tabBarItem = UITabBarItem(title: NSLocalizedString("trackers", comment: ""), image: .trackerIcon, tag: 0)
         
         let statisticsViewController = StatisticsViewController()
-        statisticsViewController.tabBarItem = UITabBarItem(title: "Статистика", image: .statisticsIcon, tag: 1)
+        statisticsViewController.tabBarItem = UITabBarItem(title: NSLocalizedString("statistics", comment: ""), image: .statisticsIcon, tag: 1)
         
         let tabBarController = UITabBarController()
         tabBarController.viewControllers = [navController, statisticsViewController]

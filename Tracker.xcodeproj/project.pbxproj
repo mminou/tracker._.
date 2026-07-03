@@ -6,7 +6,25 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		785E141F2FED5E5300B618BD /* SnapshotTesting in Frameworks */ = {isa = PBXBuildFile; productRef = 785E141E2FED5E5300B618BD /* SnapshotTesting */; };
+		785E142A2FF12E8000B618BD /* AppMetricaAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = 785E14292FF12E8000B618BD /* AppMetricaAnalytics */; };
+		785E142C2FF12E8000B618BD /* AppMetricaCore in Frameworks */ = {isa = PBXBuildFile; productRef = 785E142B2FF12E8000B618BD /* AppMetricaCore */; };
+		785E142E2FF12E8000B618BD /* AppMetricaCrashes in Frameworks */ = {isa = PBXBuildFile; productRef = 785E142D2FF12E8000B618BD /* AppMetricaCrashes */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		785E14182FED5DAC00B618BD /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 78EC7F622F9CADED00DAFB45 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 78EC7F692F9CADED00DAFB45;
+			remoteInfo = Tracker;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
+		785E14142FED5DAC00B618BD /* TrackerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TrackerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		78EC7F6A2F9CADED00DAFB45 /* Tracker.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Tracker.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -21,6 +39,11 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		785E14152FED5DAC00B618BD /* TrackerTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = TrackerTests;
+			sourceTree = "<group>";
+		};
 		78EC7F6C2F9CADED00DAFB45 /* Tracker */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
@@ -32,10 +55,21 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		785E14112FED5DAC00B618BD /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				785E141F2FED5E5300B618BD /* SnapshotTesting in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		78EC7F672F9CADED00DAFB45 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				785E142E2FF12E8000B618BD /* AppMetricaCrashes in Frameworks */,
+				785E142A2FF12E8000B618BD /* AppMetricaAnalytics in Frameworks */,
+				785E142C2FF12E8000B618BD /* AppMetricaCore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -46,6 +80,7 @@
 			isa = PBXGroup;
 			children = (
 				78EC7F6C2F9CADED00DAFB45 /* Tracker */,
+				785E14152FED5DAC00B618BD /* TrackerTests */,
 				78EC7F6B2F9CADED00DAFB45 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -54,6 +89,7 @@
 			isa = PBXGroup;
 			children = (
 				78EC7F6A2F9CADED00DAFB45 /* Tracker.app */,
+				785E14142FED5DAC00B618BD /* TrackerTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -61,6 +97,30 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		785E14132FED5DAC00B618BD /* TrackerTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 785E141C2FED5DAC00B618BD /* Build configuration list for PBXNativeTarget "TrackerTests" */;
+			buildPhases = (
+				785E14102FED5DAC00B618BD /* Sources */,
+				785E14112FED5DAC00B618BD /* Frameworks */,
+				785E14122FED5DAC00B618BD /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				785E14192FED5DAC00B618BD /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				785E14152FED5DAC00B618BD /* TrackerTests */,
+			);
+			name = TrackerTests;
+			packageProductDependencies = (
+				785E141E2FED5E5300B618BD /* SnapshotTesting */,
+			);
+			productName = TrackerTests;
+			productReference = 785E14142FED5DAC00B618BD /* TrackerTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 		78EC7F692F9CADED00DAFB45 /* Tracker */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 78EC7F7D2F9CADEF00DAFB45 /* Build configuration list for PBXNativeTarget "Tracker" */;
@@ -78,6 +138,9 @@
 			);
 			name = Tracker;
 			packageProductDependencies = (
+				785E14292FF12E8000B618BD /* AppMetricaAnalytics */,
+				785E142B2FF12E8000B618BD /* AppMetricaCore */,
+				785E142D2FF12E8000B618BD /* AppMetricaCrashes */,
 			);
 			productName = Tracker;
 			productReference = 78EC7F6A2F9CADED00DAFB45 /* Tracker.app */;
@@ -93,6 +156,10 @@
 				LastSwiftUpdateCheck = 2630;
 				LastUpgradeCheck = 2630;
 				TargetAttributes = {
+					785E14132FED5DAC00B618BD = {
+						CreatedOnToolsVersion = 26.3;
+						TestTargetID = 78EC7F692F9CADED00DAFB45;
+					};
 					78EC7F692F9CADED00DAFB45 = {
 						CreatedOnToolsVersion = 26.3;
 					};
@@ -104,20 +171,33 @@
 			knownRegions = (
 				en,
 				Base,
+				ru,
 			);
 			mainGroup = 78EC7F612F9CADED00DAFB45;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				785E141D2FED5E5300B618BD /* XCRemoteSwiftPackageReference "swift-snapshot-testing" */,
+				785E14282FF12E8000B618BD /* XCRemoteSwiftPackageReference "appmetrica-sdk-ios" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 78EC7F6B2F9CADED00DAFB45 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
 				78EC7F692F9CADED00DAFB45 /* Tracker */,
+				785E14132FED5DAC00B618BD /* TrackerTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		785E14122FED5DAC00B618BD /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		78EC7F682F9CADED00DAFB45 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -128,6 +208,13 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		785E14102FED5DAC00B618BD /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		78EC7F662F9CADED00DAFB45 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -137,7 +224,57 @@
 		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+		785E14192FED5DAC00B618BD /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 78EC7F692F9CADED00DAFB45 /* Tracker */;
+			targetProxy = 785E14182FED5DAC00B618BD /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin XCBuildConfiguration section */
+		785E141A2FED5DAC00B618BD /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.github.mminou.TrackerTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Tracker.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Tracker";
+			};
+			name = Debug;
+		};
+		785E141B2FED5DAC00B618BD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.github.mminou.TrackerTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Tracker.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Tracker";
+			};
+			name = Release;
+		};
 		78EC7F7E2F9CADEF00DAFB45 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -213,6 +350,7 @@
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
@@ -276,6 +414,7 @@
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
@@ -330,6 +469,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		785E141C2FED5DAC00B618BD /* Build configuration list for PBXNativeTarget "TrackerTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				785E141A2FED5DAC00B618BD /* Debug */,
+				785E141B2FED5DAC00B618BD /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		78EC7F652F9CADED00DAFB45 /* Build configuration list for PBXProject "Tracker" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -349,6 +497,48 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		785E141D2FED5E5300B618BD /* XCRemoteSwiftPackageReference "swift-snapshot-testing" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/pointfreeco/swift-snapshot-testing";
+			requirement = {
+				kind = exactVersion;
+				version = 1.19.2;
+			};
+		};
+		785E14282FF12E8000B618BD /* XCRemoteSwiftPackageReference "appmetrica-sdk-ios" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/appmetrica/appmetrica-sdk-ios";
+			requirement = {
+				kind = exactVersion;
+				version = 6.4.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		785E141E2FED5E5300B618BD /* SnapshotTesting */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 785E141D2FED5E5300B618BD /* XCRemoteSwiftPackageReference "swift-snapshot-testing" */;
+			productName = SnapshotTesting;
+		};
+		785E14292FF12E8000B618BD /* AppMetricaAnalytics */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 785E14282FF12E8000B618BD /* XCRemoteSwiftPackageReference "appmetrica-sdk-ios" */;
+			productName = AppMetricaAnalytics;
+		};
+		785E142B2FF12E8000B618BD /* AppMetricaCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 785E14282FF12E8000B618BD /* XCRemoteSwiftPackageReference "appmetrica-sdk-ios" */;
+			productName = AppMetricaCore;
+		};
+		785E142D2FF12E8000B618BD /* AppMetricaCrashes */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 785E14282FF12E8000B618BD /* XCRemoteSwiftPackageReference "appmetrica-sdk-ios" */;
+			productName = AppMetricaCrashes;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 78EC7F622F9CADED00DAFB45 /* Project object */;
 }

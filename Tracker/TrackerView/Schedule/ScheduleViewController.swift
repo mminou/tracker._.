@@ -9,7 +9,7 @@ final class ScheduleViewController: UIViewController {
     private var titleLabel: UILabel = {
         let label = UILabel()
         label.font = UIFont.systemFont(ofSize: 16)
-        label.text = "Расписание"
+        label.text = NSLocalizedString("schedule", comment: "")
         label.textColor = UIColor(resource: .black)
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
@@ -29,13 +29,13 @@ final class ScheduleViewController: UIViewController {
     weak var delegate: ScheduleDelegate?
     
     private var cellsNames: [DayOfTheWeek] = [
-        DayOfTheWeek(day: "Понедельник", isOn: false),
-        DayOfTheWeek(day: "Вторник", isOn: false),
-        DayOfTheWeek(day: "Среда", isOn: false),
-        DayOfTheWeek(day: "Четверг", isOn: false),
-        DayOfTheWeek(day: "Пятница", isOn: false),
-        DayOfTheWeek(day: "Суббота", isOn: false),
-        DayOfTheWeek(day: "Воскресенье", isOn: false)
+        DayOfTheWeek(day: NSLocalizedString("monday", comment: ""), isOn: false),
+        DayOfTheWeek(day: NSLocalizedString("tuesday", comment: ""), isOn: false),
+        DayOfTheWeek(day: NSLocalizedString("wednesday", comment: ""), isOn: false),
+        DayOfTheWeek(day: NSLocalizedString("thursday", comment: ""), isOn: false),
+        DayOfTheWeek(day: NSLocalizedString("friday", comment: ""), isOn: false),
+        DayOfTheWeek(day: NSLocalizedString("saturday", comment: ""), isOn: false),
+        DayOfTheWeek(day: NSLocalizedString("sunday", comment: ""), isOn: false)
     ]
     
     override func viewDidLoad() {
@@ -69,7 +69,7 @@ final class ScheduleViewController: UIViewController {
     
     private func setupDoneButton() {
         let button = UIButton(type: .system)
-        button.setTitle("Готово", for: .normal)
+        button.setTitle(NSLocalizedString("done", comment: ""), for: .normal)
         button.setTitleColor(UIColor(resource: .white), for: .normal)
         button.titleLabel?.font = UIFont.systemFont(ofSize: 16)
         button.layer.cornerRadius = 16
@@ -96,26 +96,26 @@ final class ScheduleViewController: UIViewController {
     
     private func getSchedule(days: [DayOfTheWeek]) -> [Int] {
         let dayNumber: [String: Int] = [
-            "Понедельник": 1,
-            "Вторник": 2,
-            "Среда": 3,
-            "Четверг": 4,
-            "Пятница": 5,
-            "Суббота": 6,
-            "Воскресенье": 7
+            NSLocalizedString("monday", comment: ""): 1,
+            NSLocalizedString("tuesday", comment: ""): 2,
+            NSLocalizedString("wednesday", comment: ""): 3,
+            NSLocalizedString("thursday", comment: ""): 4,
+            NSLocalizedString("friday", comment: ""): 5,
+            NSLocalizedString("saturday", comment: ""): 6,
+            NSLocalizedString("sunday", comment: ""): 7
         ]
         return days.filter { $0.isOn }.compactMap { dayNumber[$0.day] }
     }
     
     private func updateCellsNames(schedule: [Int]) -> [DayOfTheWeek] {
         let days = [
-            DayOfTheWeek(day: "Понедельник", isOn: false),
-            DayOfTheWeek(day: "Вторник", isOn: false),
-            DayOfTheWeek(day: "Среда", isOn: false),
-            DayOfTheWeek(day: "Четверг", isOn: false),
-            DayOfTheWeek(day: "Пятница", isOn: false),
-            DayOfTheWeek(day: "Суббота", isOn: false),
-            DayOfTheWeek(day: "Воскресенье", isOn: false)
+            DayOfTheWeek(day: NSLocalizedString("monday", comment: ""), isOn: false),
+            DayOfTheWeek(day: NSLocalizedString("tuesday", comment: ""), isOn: false),
+            DayOfTheWeek(day: NSLocalizedString("wednesday", comment: ""), isOn: false),
+            DayOfTheWeek(day: NSLocalizedString("thursday", comment: ""), isOn: false),
+            DayOfTheWeek(day: NSLocalizedString("friday", comment: ""), isOn: false),
+            DayOfTheWeek(day: NSLocalizedString("saturday", comment: ""), isOn: false),
+            DayOfTheWeek(day: NSLocalizedString("sunday", comment: ""), isOn: false)
         ]
         return days.enumerated().map { index, day in
             let dayNumber = index + 1

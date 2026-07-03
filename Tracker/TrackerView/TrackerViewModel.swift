@@ -3,30 +3,46 @@ import Foundation
 typealias Binding<T> = (T) -> Void
 
 final class TrackerViewModel {
-    var currentCategories: [TrackerCategory] = [] {
+    private var currentCategories: [TrackerCategory] = [] {
         didSet {
             onCategoryChanged?(())
         }
     }
+    private var visibleCategories: [TrackerCategory] = [] {
+        didSet {
+            onCategoryChanged?(())
+            categoryDidUpdate?(())
+        }
+    }
     var shouldShowCollection: Bool {
-        currentCategories.isEmpty
+        visibleCategories.isEmpty
+    }
+    var shouldShowFiltersButton: Bool {
+        currentCategories.isEmpty && currentFilter == .all
     }
     var onCategoryChanged: Binding<Void>?
     var categoryDidUpdate: Binding<Void>?
     
     private let trackerCategoryStore = TrackerCategoryStore()
     private let trackerRecordStore = TrackerRecordStore()
+    private let trackerStore = TrackerStore()
+    
+    var currentFilter: Filters = .all
     
     func setDelegate() {
         trackerCategoryStore.delegate = self
     }
     
     func numberOfItemsInSection(section: Int) -> Int {
-        currentCategories[section].trackers.count
+        visibleCategories[section].trackers.count
     }
     
     func currentTracker(indexPathSection: Int, indexPathRow: Int) -> Tracker {
-        currentCategories[indexPathSection].trackers[indexPathRow]
+        visibleCategories[indexPathSection].trackers[indexPathRow]
+    }
+    
+    func currentCategory(indexPathSection: Int) -> String {
+        visibleCategories[indexPathSection].title
     }
     
     func isDoneCell(currentTrackerId: UUID, currentDate: Date) -> Bool {
@@ -52,28 +68,12 @@ final class TrackerViewModel {
         return firstComponents.year == secondComponents.year && firstComponents.month == secondComponents.month && firstComponents.day == secondComponents.day
     }
     
-    func correctDayForm(daysCount: Int) -> String {
-        let remainder10 = daysCount % 10
-        let remainder100 = daysCount % 100
-        if remainder100 >= 11 && remainder100 <= 14 {
-            return "\(daysCount) дней"
-        }
-        switch remainder10 {
-        case 1:
-            return "\(daysCount) день"
-        case 2,3,4:
-            return "\(daysCount) дня"
-        default:
-            return "\(daysCount) дней"
-        }
-    }
-    
     func numberOfSections() -> Int {
-        currentCategories.count
+        visibleCategories.count
     }
     
     func headerTitle(indexPathSection: Int) -> String {
-        currentCategories[indexPathSection].title
+        visibleCategories[indexPathSection].title
     }
     
     func cellButtonPressed(id: UUID, isDone: Bool, currentDate: Date) {
@@ -98,6 +98,49 @@ final class TrackerViewModel {
             }
             return filteredTrackers.isEmpty ? nil : TrackerCategory(title: categories.title, trackers: filteredTrackers)
         })
+        visibleCategories = currentCategories
+    }
+    
+    func searchBarTestDidChange(text: String) {
+        if text != "" {
+            visibleCategories = currentCategories.compactMap { category in
+                let filtered = category.trackers.filter {
+                    $0.name.localizedCaseInsensitiveContains(text)
+                }
+                if filtered.isEmpty { return nil }
+                return TrackerCategory(title: category.title, trackers: filtered)
+            }
+        } else {
+            visibleCategories = currentCategories
+        }
+    }
+    
+    func deleteTracker(id: UUID) {
+        do {
+            try trackerStore.deleteTracker(id: id)
+        } catch {
+            print(error.localizedDescription)
+        }
+    }
+    
+    func showCompletedTrackers(currentDate: Date) {
+        visibleCategories = currentCategories.compactMap { category in
+            let filtered = category.trackers.filter {
+                isDoneCell(currentTrackerId: $0.id, currentDate: currentDate)
+            }
+            if filtered.isEmpty { return nil }
+            return TrackerCategory(title: category.title, trackers: filtered)
+        }
+    }
+    
+    func showUnfinishedTrackers(currentDate: Date) {
+        visibleCategories = currentCategories.compactMap { category in
+            let filtered = category.trackers.filter {
+                !isDoneCell(currentTrackerId: $0.id, currentDate: currentDate)
+            }
+            if filtered.isEmpty { return nil }
+            return TrackerCategory(title: category.title, trackers: filtered)
+        }
     }
 }
 
@@ -105,5 +148,37 @@ extension TrackerViewModel: TrackerCategoryStoreDelegate {
     func didUpdate() {
         currentDateTrackers(date: Date())
         categoryDidUpdate?(())
+    }
+}
+
+// MARK: - Analytics
+
+extension TrackerViewModel {
+    func doOpenReport() {
+        Analytics.doReportEvent(event: "open", screen: "Main", item: "")
+    }
+    
+    func doCloseReport() {
+        Analytics.doReportEvent(event: "close", screen: "Main", item: "")
+    }
+    
+    func doAddTrackerButtonTappedReport() {
+        Analytics.doReportEvent(event: "click", screen: "Main", item: "add_track")
+    }
+    
+    func doTrackerDoneTappedReport() {
+        Analytics.doReportEvent(event: "click", screen: "Main", item: "track")
+    }
+    
+    func doFiltersButtonTappedReport() {
+        Analytics.doReportEvent(event: "click", screen: "Main", item: "filter")
+    }
+    
+    func doEditContextMenuButtonTappedReport() {
+        Analytics.doReportEvent(event: "click", screen: "Main", item: "edit")
+    }
+    
+    func doDeleteContextMenuButtonTappedReport() {
+        Analytics.doReportEvent(event: "click", screen: "Main", item: "delete")
     }
 }
